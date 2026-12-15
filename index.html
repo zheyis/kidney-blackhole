@@ -602,7 +602,7 @@ let editingNameIdx = null;
 let explosions = []; // 向量單格炸毀與脈衝特效陣列
 let startEgfrOptions = [75, 100, 65];
 let startEgfrOptIdx = 0;
-let physicalModeEnabled = false;
+let physicalModeEnabled = true;
 let cameraFacing = 'environment'; // 'environment' (後鏡頭) or 'user' (前鏡頭)
 let qrScanner = null;
 let scanCooldown = false;
@@ -757,7 +757,7 @@ function initGame(preserveNames = false) {
   S = {
     round: 1, maxRounds: 10, phase: 'action', activeIdx: 0, dockOpen: true,
     viewMode: 'pano', rightTab: 'pyr',
-    selCardUid: null, mode: null, rot: 0,
+    selCardUid: null, scannedCard: null, mode: null, rot: 0,
     gravBonus: false,
     deck, discard: [],
     eventDeck: events, currentEvent: null, eventNegated: false, skipNextEvent: false,
@@ -789,9 +789,11 @@ function initGame(preserveNames = false) {
     };
   });
 
-  // 起手各抽 4 張
-  for (let i = 0; i < 4; i++) {
-    for (let k = 0; k < 4; k++) drawCard(i, true);
+  // 起手各抽 4 張（實體卡牌模式由玩家自行從實體牌庫抽牌）
+  if (!physicalModeEnabled) {
+    for (let i = 0; i < 4; i++) {
+      for (let k = 0; k < 4; k++) drawCard(i, true);
+    }
   }
   addLog(`🚀 任務啟動！開局 eGFR=${startEgfr}、UACR=12（A1 區 d12），請點擊任一星艦於右側操作。`, 'good');
   flipRoundEvent();
@@ -901,7 +903,7 @@ function toggleDock() { S.dockOpen = !S.dockOpen; renderAll(); }
 function zoomSelectedShip() { S.viewMode = S.activeIdx; renderAll(); }
 function setViewMode(vm) { S.viewMode = vm; renderAll(); }
 function setRightTab(t) { S.rightTab = t; renderAll(); }
-function cancelActiveMode() { S.mode = null; S.rot = 0; renderAll(); }
+function cancelActiveMode() { S.mode = null; S.rot = 0; if (physicalModeEnabled) { S.scannedCard = null; S.selCardUid = null; } renderAll(); }
 function rotateActiveShape() {
   S.rot = (S.rot + 1) % 4;
   renderAll();
@@ -925,7 +927,22 @@ function selectHandCard(uid) {
   }
   renderAll();
 }
+function getSelectedCardObj(p) {
+  if (physicalModeEnabled) {
+    return (S.scannedCard && S.scannedCard.uid === S.selCardUid) ? S.scannedCard : null;
+  }
+  return getSelectedCardObj(p) || null;
+}
 function removeCardFromHand(p, uid, toDiscard = true) {
+  if (physicalModeEnabled) {
+    if (S.scannedCard && S.scannedCard.uid === uid) {
+      const c = S.scannedCard;
+      S.scannedCard = null;
+      if (S.selCardUid === uid) S.selCardUid = null;
+      return c;
+    }
+    return null;
+  }
   const idx = p.hand.findIndex(c => c.uid === uid);
   if (idx < 0) return null;
   const [c] = p.hand.splice(idx, 1);
@@ -957,6 +974,13 @@ function doDrawCard() {
   if (S.gameOver) return;
   const p = getActivePlayer();
   if (p.ap < 1) return showToast('AP 不足');
+  if (physicalModeEnabled) {
+    p.ap -= 1;
+    addLog(`🃏 【${p.name}】花費 1 AP，請從實體牌庫抽取 1 張卡牌。`);
+    showToast(`🃏 已扣除 1 AP，請 ${p.name} 抽取 1 張實體卡`);
+    renderAll();
+    return;
+  }
   if (p.hand.length >= 6) return showToast('手牌已滿 (6張)');
   if (drawCard(p.idx)) {
     p.ap -= 1;
@@ -969,7 +993,7 @@ function doDrawCard() {
 function doEquipShield(targetQid) {
   if (S.gameOver) return;
   const p = getActivePlayer();
-  const cObj = p.hand.find(c => c.uid === S.selCardUid);
+  const cObj = getSelectedCardObj(p);
   if (!cObj) return;
   const def = getCardDef(cObj.id);
   const isSelf = (targetQid === p.qid);
@@ -992,7 +1016,7 @@ function doEquipShield(targetQid) {
 function doUseSupportCard() {
   if (S.gameOver) return;
   const p = getActivePlayer();
-  const cObj = p.hand.find(c => c.uid === S.selCardUid);
+  const cObj = getSelectedCardObj(p);
   if (!cObj) return;
   const def = getCardDef(cObj.id);
   if (p.ap < 1) return showToast('AP 不足');
@@ -1032,7 +1056,7 @@ function doUseSupportCard() {
 function doL1ConvertLife(kind) {
   if (!S.combos.L1) return;
   const p = getActivePlayer();
-  const cObj = p.hand.find(c => c.uid === S.selCardUid);
+  const cObj = getSelectedCardObj(p);
   if (!cObj || getCardDef(cObj.id).cat !== 'life') return;
   if (kind === 'ap') {
     removeCardFromHand(p, cObj.uid, true);
@@ -1070,12 +1094,16 @@ function doTakeFromWormhole(slotIdx) {
   const p = getActivePlayer();
   const item = S.wormhole[slotIdx];
   if (!item) return;
-  if (p.hand.length >= 6) return showToast('手牌已達 6 張上限');
+  if (!physicalModeEnabled && p.hand.length >= 6) return showToast('手牌已達 6 張上限');
   const cost = getWormholeCost();
   if (p.ap < cost) return showToast(`AP 不足（需要 ${cost} AP）`);
   p.ap -= cost;
   S.wormhole.splice(slotIdx, 1);
-  p.hand.push(item.card);
+  if (!physicalModeEnabled) {
+    p.hand.push(item.card);
+  } else {
+    showToast(`🌀 請 ${p.name} 從實體蟲洞區拿取《${getCardDef(item.card.id).name}》`);
+  }
   addLog(`🌀 【${p.name}】從蟲洞傳輸站接收《${getCardDef(item.card.id).name}》（消耗 ${cost} AP）。`, 'good');
   renderAll();
 }
@@ -1175,7 +1203,7 @@ function handleCellClick(info) {
 
   // 模式：自區佈署 (1 AP) 或 跨區會診 (2 AP)
   if (S.mode === 'self' || S.mode === 'consult') {
-    const cObj = p.hand.find(c => c.uid === S.selCardUid);
+    const cObj = getSelectedCardObj(p);
     if (!cObj) { S.mode = null; renderAll(); return; }
     const def = getCardDef(cObj.id);
     const isConsult = (S.mode === 'consult');
@@ -1323,9 +1351,10 @@ function clickBrick(brickId) {
     return showToast('🏅 4人接力終局：你已放置過 1 枚徽章，請交棒給其他隊友！');
   }
 
-  // 檢查選取的手牌（若未選牌則自動找手牌中第一張符合的牌）
-  let cardObj = p.hand.find(c => c.uid === S.selCardUid && brick.cards.includes(c.id));
-  if (!cardObj) cardObj = p.hand.find(c => brick.cards.includes(c.id));
+  // 檢查選取的手牌（實體模式檢查目前掃描卡；數位模式若未選牌則自動找手牌中第一張符合的牌）
+  let cardObj = getSelectedCardObj(p);
+  if (cardObj && !brick.cards.includes(cardObj.id)) cardObj = null;
+  if (!cardObj && !physicalModeEnabled) cardObj = p.hand.find(c => brick.cards.includes(c.id));
   if (!cardObj) {
     const reqNames = brick.cards.map(id => getCardDef(id).name).join(' / ');
     return showToast(`手牌中沒有符合的卡牌（需要：${reqNames}）`);
@@ -1548,7 +1577,9 @@ function resolveDualDice() {
         else if (mine.type === 'dehyd') { gDmg += 4; notes.push('💥脫水雷(+4G)'); }
         else if (mine.type === 'edema') { gDmg += 3; notes.push('💥水腫雷(+3G)'); }
         else {
-          if (p.hand.length > 0) {
+          if (physicalModeEnabled) {
+            notes.push('💥噁心雷(請棄1張實體卡)');
+          } else if (p.hand.length > 0) {
             const lost = p.hand.pop();
             S.discard.push(lost);
             notes.push('💥噁心雷(棄1牌)');
@@ -1619,8 +1650,13 @@ function resolveDualDice() {
   S.dockOpen = true;
   S.players.forEach((p, idx) => {
     p.ap = p.maxAp; p.done = false; p.hydroCount = 0;
-    for (let k = 0; k < 3; k++) drawCard(idx, true);
+    if (!physicalModeEnabled) {
+      for (let k = 0; k < 3; k++) drawCard(idx, true);
+    }
   });
+  if (physicalModeEnabled) {
+    addLog(`🃏 第 ${S.round} 回合開始！請各位醫師自行從實體牌庫補抽 3 張牌。`, 'good');
+  }
   flipRoundEvent();
   S.rightTab = 'evt';
   renderAll();
@@ -2066,7 +2102,7 @@ function drawPanorama(size, cell) {
 function drawGhostPreviewPano(cell) {
   if ((S.mode !== 'self' && S.mode !== 'consult') || !hoverCell) return;
   const p = getActivePlayer();
-  const cObj = p.hand.find(c => c.uid === S.selCardUid);
+  const cObj = getSelectedCardObj(p);
   if (!cObj) return;
   const def = getCardDef(cObj.id);
   const isConsult = (S.mode === 'consult');
@@ -2242,7 +2278,7 @@ function drawZoomView(qIdx, w, h) {
   // 放大鏡幽靈預覽
   if ((S.mode === 'self' || S.mode === 'consult') && hoverCell && hoverCell.q === qIdx) {
     const p = getActivePlayer();
-    const cObj = p.hand.find(c => c.uid === S.selCardUid);
+    const cObj = getSelectedCardObj(p);
     if (cObj) {
       const def = getCardDef(cObj.id);
       const isConsult = (S.mode === 'consult');
@@ -2464,7 +2500,7 @@ function updateHoverInfo(info) {
 
   if ((S.mode === 'self' || S.mode === 'consult') && gs) {
     const p = getActivePlayer();
-    const cObj = p.hand.find(c => c.uid === S.selCardUid);
+    const cObj = getSelectedCardObj(p);
     if (cObj) {
       const isConsult = S.mode === 'consult';
       const check = validatePlacement(getCardDef(cObj.id), info.q, info.d, info.a, S.rot, isConsult);
@@ -2499,7 +2535,11 @@ function escapeHtml(str) {
 function renderAll() {
   // 頂部計數
   document.getElementById('round-badge').textContent = `第 ${S.round} / ${S.maxRounds} 回合`;
-  document.getElementById('deck-badge').textContent = `牌庫 ${S.deck.length}`;
+  const deckBadgeEl = document.getElementById('deck-badge');
+  if (deckBadgeEl) {
+    deckBadgeEl.classList.toggle('hidden', physicalModeEnabled);
+    deckBadgeEl.textContent = `牌庫 ${S.deck.length}`;
+  }
   const mBadge = document.getElementById('mine-badge');
   mBadge.textContent = `地雷 ${S.mines.length}/4`;
   mBadge.style.color = S.mines.length >= 4 ? '#fda4af' : '#cbd5e1';
@@ -2548,7 +2588,7 @@ function renderAll() {
   cmdPanel.style.borderColor = aQ.color;
   cmdBody.classList.toggle('hidden', !S.dockOpen);
   topBar.classList.toggle('expanded', S.dockOpen);
-  toggleBtn.textContent = S.dockOpen ? '▲ 收合' : `▼ 展開操作 (${ap.hand.length}張)`;
+  toggleBtn.textContent = S.dockOpen ? '▲ 收合' : (physicalModeEnabled ? '▼ 展開操作' : `▼ 展開操作 (${ap.hand.length}張)`);
   toggleBtn.className = S.dockOpen ? '' : 'btn-primary';
 
   // 標頭資訊與即時改名
@@ -2586,7 +2626,7 @@ function renderAll() {
 
   // 選中手牌的操作列
   const actBar = document.getElementById('card-action-bar');
-  const selObj = ap.hand.find(c => c.uid === S.selCardUid);
+  const selObj = getSelectedCardObj(ap);
   if (selObj) {
     const def = getCardDef(selObj.id);
     actBar.classList.remove('hidden');
@@ -2840,9 +2880,15 @@ function spawnDemoSetup() {
 function togglePhysicalMode() {
   physicalModeEnabled = !physicalModeEnabled;
   S.selCardUid = null;
+  S.scannedCard = null;
   S.mode = null;
-  showToast(physicalModeEnabled ? '🃏 已開啟「實體卡牌模式」：虛擬手牌已隱藏，請使用鏡頭掃描出牌' : '💻 已切回「全數位模式」：顯示虛擬手牌');
-  addLog(physicalModeEnabled ? '🃏 切換為【實體卡牌混合模式】（掃描正面執行功能、背面補水）。' : '💻 切換為【全數位模式】。');
+  if (!physicalModeEnabled && S.players.every(p => p.hand.length === 0)) {
+    for (let i = 0; i < 4; i++) {
+      for (let k = 0; k < 4; k++) drawCard(i, true);
+    }
+  }
+  showToast(physicalModeEnabled ? '🃏 已開啟「實體卡牌模式」：不再追蹤虛擬手牌與牌庫張數' : '💻 已切回「全數位模式」：顯示虛擬手牌與牌庫張數');
+  addLog(physicalModeEnabled ? '🃏 切換為【實體卡牌混合模式】（不追蹤虛擬手牌與牌庫張數）。' : '💻 切換為【全數位模式】。');
   renderAll();
 }
 
@@ -2952,9 +2998,13 @@ function openScannedCardActionMenu(cardId) {
   const p = getActivePlayer();
   const def = getCardDef(cardId);
 
-  // 暫時注入一張實體卡至目前醫師手牌並設為選取，以完整相容所有佈署/會診/蟲洞/金字塔函式
+  // 實體卡牌模式使用 S.scannedCard 暫存目前掃描卡，不寫入虛擬手牌
   const tempCard = { uid: nextUid(), id: cardId, isPhysical: true };
-  p.hand.push(tempCard);
+  if (physicalModeEnabled) {
+    S.scannedCard = tempCard;
+  } else {
+    p.hand.push(tempCard);
+  }
   S.selCardUid = tempCard.uid;
 
   const buildableBricks = PYRAMID_ROWS.flat().filter(b =>
