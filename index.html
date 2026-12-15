@@ -1,0 +1,3033 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>腎域黑洞：KDIGO 星際護腎防衛戰（完整檢核定案版）</title>
+<style>
+  :root {
+    --bg: #050914;
+    --panel: rgba(13, 21, 38, 0.92);
+    --panel2: rgba(20, 31, 54, 0.94);
+    --border: rgba(56, 189, 248, 0.24);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --warn: #f59e0b;
+    --danger: #f43f5e;
+    --good: #22c55e;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 20% 10%, #0f1b38 0%, #050914 60%, #02040a 100%);
+    color: var(--text);
+    font-family: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .hidden { display: none !important; }
+
+  /* 頂部標題與控制列 */
+  header.topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 8px 14px;
+    background: rgba(6, 11, 24, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand h1 {
+    margin: 0; font-size: 15px; font-weight: 900; letter-spacing: 0.4px;
+    background: linear-gradient(90deg, #38bdf8, #c084fc, #fde047);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .badge {
+    padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    background: rgba(30, 41, 59, 0.9); border: 1px solid var(--border); color: #cbd5e1;
+  }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  button {
+    cursor: pointer; border-radius: 8px; border: 1px solid #334155;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    color: #e2e8f0; font-size: 12px; font-weight: 700; padding: 6px 10px;
+    transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s;
+    font-family: inherit;
+  }
+  button:hover:not(:disabled) { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.25); transform: translateY(-1px); }
+  button:active:not(:disabled) { transform: translateY(0); }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #38bdf8; color: #fff; }
+  .btn-emerald { background: linear-gradient(180deg, #059669, #047857); border-color: #34d399; color: #fff; }
+  .btn-amber   { background: linear-gradient(180deg, #d97706, #b45309); border-color: #fbbf24; color: #fff; }
+  .btn-rose    { background: linear-gradient(180deg, #e11d48, #be123c); border-color: #fb7185; color: #fff; }
+  .btn-purple  { background: linear-gradient(180deg, #7c3aed, #5b21b6); border-color: #c084fc; color: #fff; }
+
+  /* 主體兩欄（左側版圖 + 右側飛船操作與分頁面板） */
+  .main-grid {
+    display: grid; grid-template-columns: minmax(360px, 1.24fr) minmax(380px, 0.96fr);
+    gap: 12px; padding: 10px 12px; max-width: 1780px; margin: 0 auto; align-items: start;
+  }
+  @media (max-width: 1120px) { .main-grid { grid-template-columns: 1fr; } }
+  .right-column { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .card-panel {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+  .panel-title {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 12px; font-weight: 800; color: #e2e8f0; margin-bottom: 6px;
+  }
+
+  /* 左側版圖區 */
+  .board-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 6px; margin-bottom: 6px;
+  }
+  .view-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .view-tab { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+  .view-tab.active { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+
+  .board-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 8px; padding: 5px 9px; margin-bottom: 7px; font-size: 11px; min-height: 28px;
+  }
+  .mode-tag {
+    background: rgba(245, 158, 11, 0.22); border: 1px solid #fbbf24; color: #fde68a;
+    padding: 2px 7px; border-radius: 6px; font-weight: 800; font-size: 11px;
+  }
+
+  .board-wrap {
+    position: relative; width: 100%; aspect-ratio: 1 / 1;
+    max-height: 78vh; margin: 0 auto;
+    border-radius: 12px; overflow: hidden;
+    background: radial-gradient(circle at center, #0c1428 0%, #030610 100%);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  #board-canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+  #hud-layer, #delta-layer {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  }
+
+  /* 飛船浮動 HUD 標籤 */
+  .ship-hud {
+    position: absolute; transform: translate(-50%, -50%);
+    pointer-events: auto; cursor: pointer;
+    background: rgba(6, 11, 24, 0.9); border: 1.5px solid #38bdf8;
+    border-radius: 8px; padding: 3px 6px; min-width: 114px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+    transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+    user-select: none; z-index: 5;
+  }
+  .ship-hud:hover { transform: translate(-50%, -50%) scale(1.04); z-index: 12; }
+  .ship-hud.selected {
+    border-color: #fde047 !important;
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45), 0 0 18px rgba(56, 189, 248, 0.55);
+    z-index: 15;
+  }
+  .ship-hud.pass-through { pointer-events: none; opacity: 0.72; }
+  .hud-name {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    font-size: 10px; font-weight: 900; color: #f8fafc; white-space: nowrap;
+  }
+  .hud-stage {
+    font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 4px;
+    margin-top: 2px; display: inline-block;
+  }
+  .hud-vals {
+    display: flex; align-items: center; justify-content: space-between; gap: 5px;
+    font-size: 9.5px; margin-top: 2px; color: #cbd5e1; white-space: nowrap;
+  }
+  .adie-pill {
+    padding: 0 4px; border-radius: 4px; font-size: 9px; font-weight: 900;
+  }
+  .adie-12 { background: rgba(6, 182, 212, 0.25); color: #67e8f9; border: 1px solid #22d3ee; }
+  .adie-20 {
+    background: rgba(234, 88, 12, 0.35); color: #fed7aa; border: 1px solid #fb923c;
+    animation: pulseWarn 1.1s infinite;
+  }
+  @keyframes pulseWarn {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(251, 146, 60, 0.55); }
+    50% { box-shadow: 0 0 8px 2px rgba(251, 146, 60, 0.85); }
+  }
+
+  /* 浮動數值變動特效 */
+  .delta-pop {
+    position: absolute; transform: translate(-50%, -50%);
+    font-size: 12px; font-weight: 900; text-shadow: 0 2px 6px #000;
+    white-space: nowrap; pointer-events: none; z-index: 25;
+    animation: floatUp 1.65s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0%   { opacity: 0; transform: translate(-50%, -20%) scale(0.85); }
+    18%  { opacity: 1; transform: translate(-50%, -55%) scale(1.06); }
+    100% { opacity: 0; transform: translate(-50%, -180%) scale(0.95); }
+  }
+
+  /* 版圖右側：飛船指揮與卡牌操作展開面板 */
+  .ship-command-panel {
+    border-width: 1.5px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .ship-command-panel.panel-flash { animation: panelFlash 0.55s ease; }
+  @keyframes panelFlash {
+    0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.85), 0 8px 24px rgba(0, 0, 0, 0.45); }
+    50% { box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.55), 0 0 24px rgba(56, 189, 248, 0.55); }
+    100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+  }
+  .ship-command-body { margin-top: 8px; }
+  .drawer-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .drawer-top.expanded { padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+  .drawer-ship-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .drawer-ship-pill {
+    padding: 3px 7px; font-size: 10px; border-radius: 7px; border: 1px solid #334155;
+    background: rgba(15, 23, 42, 0.85); color: #cbd5e1;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .drawer-ship-pill.active {
+    background: rgba(2, 132, 199, 0.35); border-color: #fde047; color: #fff;
+    box-shadow: 0 0 8px rgba(250, 204, 21, 0.35);
+  }
+  .drawer-ship-pill.done { opacity: 0.62; }
+
+  .inline-input {
+    width: 128px; background: #040812; border: 1px solid #34d399; color: #fff;
+    border-radius: 5px; padding: 2px 6px; font-size: 12px; font-weight: 700; outline: none;
+  }
+  .hydro-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+    background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(34, 211, 238, 0.35);
+    border-radius: 8px; padding: 5px 8px; margin-bottom: 7px;
+  }
+  .scale-12 { display: flex; gap: 2px; flex-wrap: wrap; }
+  .scale-cell {
+    width: 21px; height: 21px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 900; border: 1px solid #334155; background: #0f172a; color: #e2e8f0;
+  }
+  .scale-cell.masked { background: rgba(6, 182, 212, 0.22); border-color: #22d3ee; color: #67e8f9; text-decoration: line-through; opacity: 0.72; }
+  .scale-cell.dehyd { background: rgba(239, 68, 68, 0.25); border-color: #ef4444; color: #fecaca; }
+
+  .action-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 6px; padding-bottom: 7px; border-bottom: 1px solid var(--border); margin-bottom: 7px;
+  }
+  .card-action-bar {
+    background: rgba(2, 132, 199, 0.2); border: 1px solid rgba(56, 189, 248, 0.55);
+    border-radius: 8px; padding: 6px 8px; margin-bottom: 7px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .hand-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  @media (max-width: 520px) { .hand-grid { grid-template-columns: 1fr; } }
+  .hand-card {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 6px 7px; cursor: pointer; transition: transform 0.14s, border-color 0.14s;
+    display: flex; flex-direction: column; justify-content: space-between; min-height: 78px;
+  }
+  .hand-card:hover { border-color: #38bdf8; transform: translateY(-1px); }
+  .hand-card.selected {
+    border-color: #fde047; background: rgba(30, 58, 138, 0.45);
+    box-shadow: 0 0 0 1px #fde047, 0 0 12px rgba(250, 204, 21, 0.28);
+  }
+  .card-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+  .card-cat { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 4px; }
+  .mini-poly { display: grid; gap: 1px; background: rgba(2, 6, 23, 0.65); padding: 2px; border-radius: 4px; }
+  .mini-cell { width: 7px; height: 7px; border-radius: 1.5px; }
+
+  /* 右側三分頁面板 */
+  .right-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
+  .right-tab-btn { padding: 6px 4px; font-size: 11px; border-radius: 8px; }
+  .right-tab-btn.active { background: #0369a1; border-color: #7dd3fc; color: #fff; }
+
+  /* 5-4-3-2-1 磚牆金字塔 */
+  .brick-wall { display: flex; flex-direction: column; gap: 5px; align-items: center; }
+  .brick-row { display: flex; justify-content: center; gap: 5px; width: 100%; }
+  .brick {
+    flex: 0 1 auto; width: calc(20% - 4px); min-width: 64px; min-height: 48px;
+    border-radius: 8px; padding: 4px 4px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 1.5px solid #334155; background: rgba(15, 23, 42, 0.85);
+    font-size: 10px; line-height: 1.25; cursor: pointer; transition: all 0.15s;
+    position: relative;
+  }
+  .brick.apex { width: 46%; background: linear-gradient(135deg, rgba(161, 98, 7, 0.35), rgba(30, 41, 59, 0.9)); border-color: #eab308; }
+  .brick.locked { opacity: 0.48; cursor: not-allowed; border-style: dashed; }
+  .brick.unlockable {
+    border-color: #38bdf8; background: rgba(14, 116, 144, 0.25);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
+  }
+  .brick.unlockable:hover { transform: translateY(-2px); border-color: #fde047; }
+  .brick.built {
+    border-color: #22c55e; background: linear-gradient(180deg, rgba(21, 128, 61, 0.45), rgba(6, 78, 59, 0.65));
+    color: #dcfce7;
+  }
+  .brick-tag { font-size: 8.5px; color: #94a3b8; margin-top: 2px; }
+  .brick.built .brick-tag { color: #86efac; }
+  .combo-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px;
+  }
+  .combo-chip {
+    background: rgba(15, 23, 42, 0.8); border: 1px solid #334155; border-radius: 7px;
+    padding: 5px; font-size: 9.5px; color: #94a3b8; line-height: 1.3;
+  }
+  .combo-chip.active {
+    background: rgba(21, 128, 61, 0.26); border-color: #4ade80; color: #dcfce7;
+  }
+
+  /* 事件、雙骰與蟲洞傳輸站 */
+  .event-card-box {
+    background: rgba(127, 29, 29, 0.22); border: 1px solid rgba(248, 113, 113, 0.45);
+    border-radius: 9px; padding: 8px; margin-bottom: 9px; font-size: 11px; line-height: 1.45;
+  }
+  .dice-row { display: flex; gap: 6px; align-items: stretch; margin-bottom: 6px; }
+  .die-box {
+    width: 66px; border-radius: 9px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 4px; font-weight: 900;
+  }
+  .die-g { background: rgba(14, 165, 233, 0.2); border: 1.5px solid #38bdf8; color: #bae6fd; }
+  .die-a { background: rgba(249, 115, 22, 0.2); border: 1.5px solid #fb923c; color: #fed7aa; }
+  .dice-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  .dice-card {
+    background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 8px;
+    padding: 6px; font-size: 10px; line-height: 1.4;
+  }
+  .pharm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .pharm-slot {
+    min-height: 58px; border-radius: 8px; padding: 6px;
+    border: 1px dashed rgba(192, 132, 252, 0.45); background: rgba(88, 28, 135, 0.14);
+    display: flex; flex-direction: column; justify-content: space-between; font-size: 10px;
+  }
+
+  /* 戰報日誌 */
+  .log-box {
+    max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+    padding-right: 3px;
+  }
+  .log-item {
+    font-size: 11px; line-height: 1.4; padding: 5px 7px; border-radius: 6px;
+    background: rgba(15, 23, 42, 0.75); border-left: 3px solid #38bdf8; color: #cbd5e1;
+  }
+  .log-warn   { border-color: #f59e0b; color: #fde68a; }
+  .log-danger { border-color: #ef4444; color: #fecaca; font-weight: 700; }
+  .log-good   { border-color: #22c55e; color: #bbf7d0; font-weight: 700; }
+
+  /* 彈窗與提示條 */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(5px);
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-box {
+    width: min(560px, 96vw); max-height: 88vh; overflow-y: auto;
+    background: #0b1326; border: 1.5px solid #38bdf8; border-radius: 14px;
+    padding: 14px 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+  }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 95; background: rgba(15, 23, 42, 0.96); border: 1.5px solid #38bdf8;
+    color: #f8fafc; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65); pointer-events: none;
+    transition: opacity 0.2s;
+  }
+</style>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>🌌 腎域黑洞：KDIGO 星際護腎防衛戰</h1>
+    <span id="round-badge" class="badge mono">第 1 / 10 回合</span>
+    <span id="deck-badge" class="badge mono">牌庫 48</span>
+    <span id="mine-badge" class="badge mono">地雷 0/4</span>
+  </div>
+  <div class="top-actions">
+    <button id="btn-physical-mode" onclick="togglePhysicalMode()" title="切換實體卡牌混合模式">🃏 實體卡牌模式: OFF</button>
+    <button id="btn-scan-card" class="btn-primary" onclick="openScannerModal()" title="開啟平板鏡頭掃描實體卡牌">📷 掃描實體卡牌</button>
+    <button id="btn-start-egfr" onclick="cycleStartEgfr()" title="切換開局預設 eGFR">🛫 開局 eGFR: 75</button>
+    <button class="btn-emerald" onclick="spawnDemoSetup()">⚡ 範例展示：翻轉向量＋船體護盾</button>
+    <button onclick="openNameModal()">✏️ 玩家名稱</button>
+    <button onclick="openRulesModal()">📖 規則速查</button>
+    <button class="btn-rose" onclick="confirmReset()">🔄 重開</button>
+  </div>
+</header>
+
+<div class="main-grid">
+  <!-- 左側：45×45 水平翻轉風車版圖 ＋ 21×9 象限放大鏡 -->
+  <section class="card-panel">
+    <div class="board-header">
+      <div id="view-btns" class="view-tabs"></div>
+      <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+        <button id="btn-rotate" class="btn-purple hidden" style="padding:4px 9px;font-size:11px" onclick="rotateActiveShape()">↻ 旋轉 90° (R / 右鍵)</button>
+        <span id="ghost-status" style="font-size:11px;color:#94a3b8"></span>
+      </div>
+    </div>
+
+    <div class="board-topbar">
+      <span id="hover-info" style="color:#cbd5e1">點擊版圖上任一飛船或數值標籤即可圈選並於右側展開操作面板；點擊空象限可局部放大</span>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span id="mode-tag" class="mode-tag hidden"></span>
+        <button id="btn-cancel-mode" class="btn-rose hidden" style="padding:2px 8px;font-size:11px" onclick="cancelActiveMode()">✕ 取消動作</button>
+      </div>
+    </div>
+
+    <div class="board-wrap" id="board-wrap">
+      <canvas id="board-canvas"></canvas>
+      <div id="hud-layer"></div>
+      <div id="delta-layer"></div>
+    </div>
+  </section>
+
+  <!-- 右側欄位：飛船指揮展開面板 ＋ 三分頁戰術面板 -->
+  <aside class="right-column">
+    <!-- 版圖右側展開的飛船指揮與手牌操作面板 -->
+    <div id="ship-command-panel" class="card-panel ship-command-panel">
+      <div id="drawer-top-bar" class="drawer-top">
+        <div id="drawer-header-info" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"></div>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+          <div id="drawer-ship-tabs" class="drawer-ship-tabs"></div>
+          <button style="padding:3px 7px;font-size:11px" onclick="zoomSelectedShip()" title="放大檢視本飛船象限">🔍 放大</button>
+          <button id="btn-toggle-dock" class="btn-primary" style="padding:3px 8px;font-size:11px" onclick="toggleDock()">▲ 收合</button>
+        </div>
+      </div>
+
+      <div id="ship-command-body" class="ship-command-body">
+        <div class="hydro-bar">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <strong style="color:#67e8f9;font-size:11px">💧 喝水推進 (0 AP)</strong>
+            <span id="hydro-status-lbl" class="mono" style="font-size:10px"></span>
+            <span id="hydro-g4-warn" class="hidden" style="background:rgba(239,68,68,0.28);border:1px solid #f87171;color:#fecaca;padding:1px 5px;border-radius:4px;font-size:9px;font-weight:800">🚫 G4–G5限水(最多2張)</span>
+          </div>
+          <div id="scale-12" class="scale-12"></div>
+        </div>
+
+        <div class="action-strip">
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button style="padding:4px 8px;font-size:11px" onclick="setMode('toggleVec')">🔧 重啟/停藥 (1AP)</button>
+            <button style="padding:4px 8px;font-size:11px" onclick="doDrawCard()">🃏 抽牌 (1AP)</button>
+            <button class="btn-amber" style="padding:4px 8px;font-size:11px" onclick="requestDualDice()">🎲 結算雙骰</button>
+          </div>
+          <button class="btn-primary" style="padding:4px 10px;font-size:11px" onclick="endCurrentDoctor()">完成本醫師行動 ▶</button>
+        </div>
+
+        <div id="card-action-bar" class="card-action-bar hidden">
+          <div id="sel-card-desc" style="font-size:11px"></div>
+          <div id="sel-card-btns" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+        </div>
+        <div id="physical-scan-box" class="hidden" style="background:rgba(15,23,42,0.88);border:1.5px dashed #38bdf8;border-radius:10px;padding:14px 12px;text-align:center">
+          <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.5">
+            <strong style="color:#38bdf8">🃏 實體卡牌模式已啟動</strong><br>
+            掃描卡牌<strong>正面</strong>跳出功能選單｜掃描<strong>背面</strong>直接執行補水推進
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn-primary" style="padding:10px 18px;font-size:13px" onclick="openScannerModal()">📷 開啟鏡頭掃描卡牌</button>
+            <button id="btn-cam-facing" style="padding:10px 12px;font-size:12px" onclick="toggleCameraFacing()">🔄 鏡頭：後鏡頭</button>
+          </div>
+        </div>
+        <div id="hand-grid" class="hand-grid"></div>
+      </div>
+    </div>
+
+    <!-- 右側三分頁資訊面板 -->
+    <div class="card-panel">
+      <div class="right-tabs">
+        <button id="rtab-pyr" class="right-tab-btn active" onclick="setRightTab('pyr')">🏛️ 磚牆金字塔</button>
+        <button id="rtab-evt" class="right-tab-btn" onclick="setRightTab('evt')">⚡ 事件與雙骰</button>
+        <button id="rtab-log" class="right-tab-btn" onclick="setRightTab('log')">📜 戰報日誌</button>
+      </div>
+
+      <!-- Tab 1: 5-4-3-2-1 磚牆金字塔 -->
+      <div id="rpane-pyr">
+        <div class="panel-title">
+          <span>🧱 5-4-3-2-1 嚴格磚牆（下二撐上一）</span>
+          <span id="pyr-prog" class="mono" style="color:#fde047">1 / 16</span>
+        </div>
+        <div id="pyr-lock" class="hidden" style="background:rgba(225,29,72,0.28);border:1px solid #f43f5e;color:#fecdd3;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:800;margin-bottom:6px;text-align:center">
+          🔒 緊急鎖定（飛船半墜入 eGFR≤4 或地雷≥4）
+        </div>
+        <div id="pyramid-box" class="brick-wall"></div>
+        <div id="combo-bar" class="combo-bar"></div>
+      </div>
+
+      <!-- Tab 2: 事件與雙骰 + 蟲洞傳輸站 -->
+      <div id="rpane-evt" class="hidden">
+        <div class="panel-title"><span>⚠️ 本回合宇宙危機事件</span><span id="evt-neg-tag" style="color:#4ade80"></span></div>
+        <div id="evt-box" class="event-card-box"></div>
+
+        <div class="panel-title">
+          <span>🎲 雙骰數值結算</span>
+          <span id="phase-label" style="color:#38bdf8;font-size:11px">團隊行動中</span>
+        </div>
+        <div class="dice-row">
+          <div id="die-g" class="die-box die-g"><span style="font-size:9px">G骰</span><span id="die-g-val" class="mono">縮圈</span></div>
+          <div id="die-a" class="die-box die-a"><span style="font-size:9px">A骰</span><span id="die-a-val" class="mono" style="font-size:10px">d12/20</span></div>
+          <button class="btn-amber" style="flex:1;padding:10px 6px" onclick="requestDualDice()">🎲 一鍵結算本回合雙骰</button>
+        </div>
+        <button id="btn-grav" style="width:100%;margin-bottom:8px;font-size:11px" onclick="toggleGravBonus()"></button>
+        <div id="dice-cards" class="dice-cards"></div>
+
+        <div class="panel-title" style="margin-top:8px">
+          <span>🌀 蟲洞傳輸站（Wormhole Relay · 上限 3 張）</span>
+          <span id="pharm-cost-lbl" style="font-size:10px;color:#94a3b8">傳輸 1 AP</span>
+        </div>
+        <div id="pharmacy-box" class="pharm-grid"></div>
+      </div>
+
+      <!-- Tab 3: 戰報日誌 -->
+      <div id="rpane-log" class="hidden">
+        <div class="panel-title"><span>📡 完整臨床戰報與數學結算紀錄</span></div>
+        <div id="log-box" class="log-box"></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- 通用對話框（取代 alert / confirm） -->
+<div id="modal-overlay" class="modal-overlay hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong id="modal-title" style="font-size:14px;color:#f8fafc"></strong>
+      <button style="padding:2px 8px;font-size:11px" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+    <div id="modal-footer" class="modal-foot"></div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// ============================================================================
+// 1. 基礎常數、四象限定義、64張牌庫與 14 張危機事件
+// ============================================================================
+const QUADS = [
+  { q: 0, id: 'N', dir: '北', faction: 'DM',  role: '糖尿病星艦甲', defaultName: '北・糖控艦長', color: '#38bdf8' },
+  { q: 1, id: 'E', dir: '東', faction: 'HTN', role: '高血壓星艦甲', defaultName: '東・降壓艦長', color: '#fb923c' },
+  { q: 2, id: 'S', dir: '南', faction: 'DM',  role: '糖尿病星艦乙', defaultName: '南・糖控艦長', color: '#a78bfa' },
+  { q: 3, id: 'W', dir: '西', faction: 'HTN', role: '高血壓星艦乙', defaultName: '西・降壓艦長', color: '#34d399' }
+];
+
+// 64 張共用牌庫規格（含多格俄羅斯方塊形狀、指向綠區類型、臨床切點與副作用地雷）
+const CARD_DEFS = {
+  // 生活型態（16張）
+  diet:     { id:'diet',     name:'飲食控制 Diet',    cat:'life', label:'生活卡', color:'#22c55e', count:4, shape:[[0,0]], dir:'a',  egfrBoost:1, uacrDrop:12, mineType:'nausea',  mineName:'飲食遵從警訊', desc:'1格填縫磚：壓 UACR -12、eGFR 減傷 1；可投入 L1 地基。' },
+  exercise: { id:'exercise', name:'規律運動 Exercise',cat:'life', label:'生活卡', color:'#10b981', count:4, shape:[[0,0],[0,1]], dir:'ga', egfrBoost:2, uacrDrop:10, mineType:'dehyd',   mineName:'運動脫水地雷', desc:'2格填縫磚：eGFR 減傷 2、UACR -10；可投入 L1 地基。' },
+  smoking:  { id:'smoking',  name:'戒菸治療 Smoking', cat:'life', label:'生活卡', color:'#14b8a6', count:4, shape:[[0,0]], dir:'g',  egfrBoost:2, uacrDrop:8,  mineType:'nausea',  mineName:'戒斷焦躁地雷', desc:'1格填縫磚：eGFR 減傷 2、UACR -8；可投入 L1 地基。' },
+  weight:   { id:'weight',   name:'體重管理 Weight',  cat:'life', label:'生活卡', color:'#84cc16', count:4, shape:[[0,0],[1,0]], dir:'ga', egfrBoost:2, uacrDrop:10, mineType:'dehyd',   mineName:'代謝波動地雷', desc:'2格填縫磚：eGFR 減傷 2、UACR -10；可投入 L1 地基。' },
+
+  // 核心主力藥（24張：Statin 已依定案增至 6 張）
+  metformin:{ id:'metformin',name:'Metformin',        cat:'drug', label:'糖控一線', color:'#0ea5e9', count:5, shape:[[0,0],[0,1],[1,0],[1,1]], dir:'g', egfrBoost:5, uacrDrop:0,  maxD:14, sadmans:true, mineType:'nausea', mineName:'腸胃不適/乳酸雷', desc:'2×2 O型：限 eGFR≥30；DM 艦 eGFR 減傷 5（他艦減 3）。可蓋 L2/L4 血糖。' },
+  sglt2i:   { id:'sglt2i',   name:'SGLT2 inhibitor',  cat:'drug', label:'心腎核心', color:'#06b6d4', count:6, shape:[[0,0],[0,1],[1,1],[1,2]], dir:'ga',egfrBoost:5, uacrDrop:45, maxD:16, sadmans:true, mineType:'dehyd',  mineName:'滲透脫水地雷', desc:'階梯 Z型：限 eGFR≥20；雙重護腎 eGFR 減 5＋UACR -45。可蓋 L2/L4 血糖。' },
+  rasi:     { id:'rasi',     name:'RAS blockade',     cat:'drug', label:'降壓/降尿蛋白', color:'#f59e0b', count:7, shape:[[0,0],[0,1],[0,2],[1,0]], dir:'a', egfrBoost:3, uacrDrop:75, sadmans:true, mineType:'hyperK', mineName:'高血鉀地雷', desc:'橫 L型：主力壓蛋白尿 UACR -75（L1滿 -110）＋eGFR 減 3。可蓋 L2/L4 血壓。' },
+  statin:   { id:'statin',   name:'Statin',           cat:'shield',label:'血脂護盾', color:'#eab308', count:6, shape:null, shieldType:'statin', desc:'裝備星艦金青色六角護盾，抵銷 ASCVD 血栓危機；可投入 L2 與 L5 血脂。' },
+
+  // 進階心腎與降壓藥（16張：DHP-CCB 依定案為 2 格骨牌）
+  glp1:     { id:'glp1',     name:'GLP-1 RA',         cat:'drug', label:'代謝進階', color:'#8b5cf6', count:4, shape:[[0,0],[1,0],[2,0],[2,1]], dir:'g', egfrBoost:5, uacrDrop:25, maxD:17, mineType:'nausea', mineName:'噁心棄牌地雷', desc:'縱 J型：限 G1–G4；eGFR 減 5＋UACR -25，並附加下回合穩定減傷 2。可蓋 L3/L4。' },
+  nsmra:    { id:'nsmra',    name:'ns-MRA Finerenone',cat:'drug', label:'抗發炎進階', color:'#ec4899', count:4, shape:[[0,0],[0,1],[0,2],[1,1]], dir:'a', egfrBoost:2, uacrDrop:95, maxD:16, minA:3, mineType:'hyperK', mineName:'高血鉀地雷', desc:'T型：限 eGFR≥20 且 A2–A3；壓 UACR -95 並清除發炎脈衝。可蓋 L3。' },
+  antiplt:  { id:'antiplt',  name:'Antiplatelet',     cat:'shield',label:'抗血栓光環', color:'#f43f5e', count:4, shape:null, shieldType:'antiplt', desc:'裝備星艦紫紅電漿偏轉環，抵銷心血管與血壓危象；可投入 L3。' },
+  ccb:      { id:'ccb',      name:'DHP-CCB',          cat:'drug', label:'強力降壓煞車', color:'#fb923c', count:4, shape:[[0,0],[1,0]], dir:'g', egfrBoost:6, uacrDrop:0, mineType:'edema', mineName:'周邊水腫地雷', desc:'2格骨牌：高血壓強力煞車 eGFR 減 6（無蛋白尿懲罰）。' },
+
+  // 臨床支援卡（8張）
+  lab:      { id:'lab',      name:'抽血檢驗追蹤',      cat:'support',label:'臨床支援', color:'#38bdf8', count:4, shape:null, supportType:'disarmAny', desc:'1 AP 拆除全場任意 1 顆副作用地雷，並額外抽 1 張牌。' },
+  kbinder:  { id:'kbinder',  name:'降鉀樹脂 K-Binder', cat:'support',label:'臨床支援', color:'#a855f7', count:2, shape:null, supportType:'clearK',    desc:'1 AP 清除全場所有高血鉀地雷並解除 A 軸鎖定。' },
+  ivfluid:  { id:'ivfluid',  name:'精準輸液水合',      cat:'support',label:'臨床支援', color:'#22d3ee', count:2, shape:null, supportType:'hydrate',   desc:'1 AP 拆除任意 1 顆脫水地雷，或直接為本艦回復 +5 eGFR（限 G1–G3b）。' }
+};
+
+// 14 張宇宙危機事件
+const EVENT_DEFS = [
+  { id:'e1',  title:'生病日脫水風暴（Sick Day）', type:'sickday', desc:'本回合結束前未花 1 AP 暫停場上啟用中的 RASi / SGLT2i / Metformin，每組未停藥將額外造成 -4 eGFR 急性腎傷！' },
+  { id:'e2',  title:'高血壓危象脈衝', type:'htnCrisis', desc:'兩艘高血壓星艦（東／西）本回合 G 骰額外 +3 eGFR 降幅（裝備 Antiplatelet 光環可完全抵銷）。' },
+  { id:'e3',  title:'顯影劑腎病變風暴', type:'contrast', desc:'全隊 eGFR 最低的星艦立即承受 -5 eGFR（若本回合已喝水 ≥2 張則減免為 -2）。' },
+  { id:'e4',  title:'ASCVD 血栓星雲', type:'ascvd', desc:'未裝備 Statin 或 Antiplatelet 護盾的星艦，本回合額外承受 -4 eGFR。' },
+  { id:'e5',  title:'免疫發炎風暴', type:'inflam', desc:'兩艘糖尿病星艦（北／南）獲得「發炎脈衝」狀態（每回合 UACR 額外 +60，可用 ns-MRA 清除）。' },
+  { id:'e6',  title:'高鹽飲食隕石雨', type:'salt', desc:'全體星艦本回合 A 骰結算後額外 +18 mg/g 蛋白尿漂移。' },
+  { id:'e7',  title:'NSAID 止痛藥濫用', type:'nsaid', desc:'隨機兩象限各於船頭前方生成 1 顆「脫水／腎毒地雷」。' },
+  { id:'e8',  title:'高血鉀離子風暴', type:'hyperKWave', desc:'所有已鋪設 RASi 的象限須警覺：隨機 1 象限生成 1 顆高血鉀地雷。' },
+  { id:'e9',  title:'門診失聯漂移', type:'lostFU', desc:'本回合所有玩家 AP 上限不變，但 A 骰結果額外增加 20%。' },
+  { id:'e10', title:'低血糖警報', type:'hypogly', desc:'兩艘糖尿病星艦若本回合未執行補水，將額外承受 -3 eGFR。' },
+  { id:'e11', title:'心腎症候群潮汐', type:'cardiorenal', desc:'處於 G4–G5 的星艦額外承受 -3 eGFR（若無任何星艦在 G4–G5，則平安無事）。' },
+  { id:'e12', title:'精準衛教順風', type:'tailwind', desc:'正面事件！全體星艦立即獲得 +3 eGFR 推進並各免費抽 1 張牌。' },
+  { id:'e13', title:'尿液篩檢大突破', type:'screenBoost', desc:'正面事件！全體星艦 UACR 立即下降 25 mg/g（最低降至 0）。' },
+  { id:'e14', title:'跨科整合門診啟動', type:'mdt', desc:'正面事件！本回合蟲洞傳輸站存取免耗 AP，且全體移除 1 顆場上地雷。' }
+];
+
+// 5-4-3-2-1 嚴格磚牆金字塔（16 格：L1 中央預設基石 + 14 建造格 + 塔尖勝利宣告）
+const PYRAMID_ROWS = [
+  [ { id:'V1',   row:0, layer:'apex', label:'🏆 脫離黑洞・躍遷宣告', sub:'第4位壓軸玩家 · 1AP', req:['L5_0'], cost:1 } ],
+  [ { id:'L5_0', row:1, layer:'L5',   label:'血脂管理 Lipid',       sub:'投入 Statin · 1AP',  req:['L4_0','L4_1'], cost:1, cards:['statin'] } ],
+  [
+    { id:'L4_0', row:2, layer:'L4',   label:'血糖控制 Glycemic',    sub:'投入糖藥 · 1AP',     req:['L3_0','L3_1'], cost:1, cards:['metformin','sglt2i','glp1'] },
+    { id:'L4_1', row:2, layer:'L4',   label:'血壓控制 BP',          sub:'投入 RASi · 1AP',    req:['L3_1','L3_2'], cost:1, cards:['rasi'] }
+  ],
+  [
+    { id:'L3_0', row:3, layer:'L3',   label:'GLP-1 RA',             sub:'不限陣營 · 2AP',     req:['L2_0','L2_1'], cost:2, cards:['glp1'] },
+    { id:'L3_1', row:3, layer:'L3',   label:'ns-MRA',               sub:'不限·無高鉀雷·2AP',  req:['L2_1','L2_2'], cost:2, cards:['nsmra'] },
+    { id:'L3_2', row:3, layer:'L3',   label:'Antiplatelet',         sub:'不限陣營 · 2AP',     req:['L2_2','L2_3'], cost:2, cards:['antiplt'] }
+  ],
+  [
+    { id:'L2_0', row:4, layer:'L2',   label:'Metformin',            sub:'糖陣營·eGFR≥30·2AP', req:['L1_0','L1_1'], cost:2, cards:['metformin'], faction:'DM' },
+    { id:'L2_1', row:4, layer:'L2',   label:'SGLT2i',               sub:'糖陣營 · 2AP',       req:['L1_1','L1_2'], cost:2, cards:['sglt2i'],    faction:'DM' },
+    { id:'L2_2', row:4, layer:'L2',   label:'RAS blockade',         sub:'壓陣營 · 2AP',       req:['L1_2','L1_3'], cost:2, cards:['rasi'],      faction:'HTN' },
+    { id:'L2_3', row:4, layer:'L2',   label:'Statin',               sub:'壓陣營 · 2AP',       req:['L1_3','L1_4'], cost:2, cards:['statin'],    faction:'HTN' }
+  ],
+  [
+    { id:'L1_0', row:5, layer:'L1',   label:'飲食 Diet',            sub:'4人各1格 · 1AP',     req:[], cost:1, cards:['diet'] },
+    { id:'L1_1', row:5, layer:'L1',   label:'運動 Exercise',        sub:'4人各1格 · 1AP',     req:[], cost:1, cards:['exercise'] },
+    { id:'L1_2', row:5, layer:'L1',   label:'★ 篩檢基石',           sub:'開局預先就位',       req:[], cost:0, preset:true },
+    { id:'L1_3', row:5, layer:'L1',   label:'戒菸 Smoking',         sub:'4人各1格 · 1AP',     req:[], cost:1, cards:['smoking'] },
+    { id:'L1_4', row:5, layer:'L1',   label:'體重 Weight',          sub:'4人各1格 · 1AP',     req:[], cost:1, cards:['weight'] }
+  ]
+];
+const BRICK_MAP = {};
+PYRAMID_ROWS.flat().forEach(b => { BRICK_MAP[b.id] = b; });
+
+// ============================================================================
+// 2. 全域狀態與工具函式
+// ============================================================================
+let S = {};
+let uidCounter = 1;
+let animAngle = 0;
+let hoverCell = null;
+let hoverShip = null;
+let editingNameIdx = null;
+let explosions = []; // 向量單格炸毀與脈衝特效陣列
+let startEgfrOptions = [75, 100, 65];
+let startEgfrOptIdx = 0;
+let physicalModeEnabled = false;
+let cameraFacing = 'environment'; // 'environment' (後鏡頭) or 'user' (前鏡頭)
+let qrScanner = null;
+let scanCooldown = false;
+
+function nextUid() { return 'u' + (uidCounter++); }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pName(qid) {
+  const p = S.players.find(x => x.qid === qid);
+  return p ? p.name : qid;
+}
+function getActivePlayer() { return S.players[S.activeIdx]; }
+function getCardDef(cardId) { return CARD_DEFS[cardId]; }
+
+// eGFR <-> d (0..20) 與 UACR <-> a (0..8) 精確映射
+function egfrToD(egfr) {
+  if (egfr >= 100) return 0;
+  if (egfr <= 0) return 20;
+  return Math.max(0, Math.min(20, Math.floor((104 - egfr) / 5)));
+}
+function dToEgfrRange(d) {
+  const hi = 104 - d * 5, lo = Math.max(0, 100 - d * 5);
+  return `${lo}–${hi}`;
+}
+function uacrToA(uacr) {
+  if (uacr < 10) return 0;
+  if (uacr < 20) return 1;
+  if (uacr < 30) return 2;
+  if (uacr < 100) return 3;
+  if (uacr < 200) return 4;
+  if (uacr < 300) return 5;
+  if (uacr < 500) return 6;
+  if (uacr < 700) return 7;
+  return 8;
+}
+function aToUacrLabel(a) {
+  return ['0-9','10-19','20-29','30-99','100-199','200-299','300-499','500-699','≥700'][a] || '';
+}
+function getGStage(egfr) {
+  if (egfr >= 90) return { code:'G1', idx:0 };
+  if (egfr >= 60) return { code:'G2', idx:1 };
+  if (egfr >= 45) return { code:'G3a', idx:2 };
+  if (egfr >= 30) return { code:'G3b', idx:3 };
+  if (egfr >= 15) return { code:'G4', idx:4 };
+  return { code:'G5', idx:5 };
+}
+function getAStage(uacr) {
+  if (uacr < 30) return { code:'A1', idx:0 };
+  if (uacr < 300) return { code:'A2', idx:1 };
+  return { code:'A3', idx:2 };
+}
+function getRiskLevel(gIdx, aIdx) {
+  if ((gIdx <= 1 && aIdx === 0)) return { level:'low', label:'綠・低風險', bg:'rgba(22,163,74,0.32)', bd:'#22c55e', fg:'#bbf7d0' };
+  if ((gIdx <= 1 && aIdx === 1) || (gIdx === 2 && aIdx === 0)) return { level:'mod', label:'黃・中風險', bg:'rgba(202,138,4,0.34)', bd:'#eab308', fg:'#fef08a' };
+  if ((gIdx <= 1 && aIdx === 2) || (gIdx === 2 && aIdx === 1) || (gIdx === 3 && aIdx === 0)) return { level:'high', label:'橘・高風險', bg:'rgba(234,88,12,0.36)', bd:'#f97316', fg:'#fed7aa' };
+  return { level:'vhigh', label:'紅・極高風險', bg:'rgba(220,38,38,0.42)', bd:'#ef4444', fg:'#fecaca' };
+}
+function getCellRiskColor(d, a) {
+  const gIdx = d <= 2 ? 0 : d <= 8 ? 1 : d <= 11 ? 2 : d <= 14 ? 3 : d <= 17 ? 4 : 5;
+  const aIdx = a <= 2 ? 0 : a <= 5 ? 1 : 2;
+  const r = getRiskLevel(gIdx, aIdx).level;
+  if (r === 'low')   return '#16a34a';
+  if (r === 'mod')   return '#ca8a04';
+  if (r === 'high')  return '#ea580c';
+  return '#dc2626';
+}
+function getStageInfo(ship) {
+  const g = getGStage(ship.egfr), a = getAStage(ship.uacr);
+  const risk = getRiskLevel(g.idx, a.idx);
+  const half = ship.egfr <= 4 && ship.egfr > 0;
+  const dead = ship.egfr <= 0;
+  const text = dead ? `💀 墜入黑洞 ${a.code}` : half ? `⚠️ G5半墜入! ${a.code}` : `${g.code} ${a.code}`;
+  return { g, a, risk, half, dead, text };
+}
+
+// 45×45 水平翻轉風車座標轉換（A3 朝向中央 3×3 黑洞 21..23）
+function toGrid(q, d, a) {
+  if (q === 0) return { gx: 29 - a, gy: d };
+  if (q === 1) return { gx: 44 - d, gy: 29 - a };
+  if (q === 2) return { gx: 15 + a, gy: 44 - d };
+  return { gx: d, gy: 15 + a };
+}
+function fromGrid(gx, gy) {
+  if (gx >= 21 && gx <= 29 && gy >= 0 && gy <= 20)  return { q: 0, d: gy, a: 29 - gx };
+  if (gx >= 24 && gx <= 44 && gy >= 21 && gy <= 29) return { q: 1, d: 44 - gx, a: 29 - gy };
+  if (gx >= 15 && gx <= 23 && gy >= 24 && gy <= 44) return { q: 2, d: 44 - gy, a: gx - 15 };
+  if (gx >= 0 && gx <= 20 && gy >= 15 && gy <= 23)  return { q: 3, d: gx, a: gy - 15 };
+  return null;
+}
+
+// 喝水縮圈上限與 G 骰範圍
+function getHydroMax(qid) {
+  const ship = S.ships[qid];
+  return (ship.egfr < 30) ? 2 : 4; // G4–G5 限水最多棄 2 張
+}
+function getGMaxRange(hydroCount) {
+  if (hydroCount <= 0) return 0; // 0 代表脫水強制 -12
+  return Math.max(3, 12 - (hydroCount - 1) * 3); // 1->12, 2->9, 3->6, 4->3
+}
+
+// 多格俄羅斯方塊 90° 旋轉（以本地 (dd, da) 座標旋轉並正規化至非負）
+function rotateShape(baseShape, rot) {
+  if (!baseShape) return [];
+  let pts = baseShape.map(([r, c]) => [r, c]);
+  const times = ((rot % 4) + 4) % 4;
+  for (let t = 0; t < times; t++) {
+    pts = pts.map(([r, c]) => [c, -r]);
+    const minR = Math.min(...pts.map(p => p[0]));
+    const minC = Math.min(...pts.map(p => p[1]));
+    pts = pts.map(([r, c]) => [r - minR, c - minC]);
+  }
+  return pts;
+}
+function getPlacedCells(cardDef, d0, a0, rot) {
+  return rotateShape(cardDef.shape, rot).map(([dd, da]) => ({ d: d0 + dd, a: a0 + da }));
+}
+// 找出方塊中離黑洞最近的格子（d 最大，平手取 a 最大，即最靠近中央黑洞的 G5·A3 側）
+function findDeepestCell(cells) {
+  return cells.reduce((best, cur) => {
+    if (!best) return cur;
+    if (cur.d > best.d) return cur;
+    if (cur.d === best.d && cur.a > best.a) return cur;
+    return best;
+  }, null);
+}
+
+// ============================================================================
+// 3. 遊戲初始化與抽牌邏輯
+// ============================================================================
+function buildDeck() {
+  const deck = [];
+  Object.values(CARD_DEFS).forEach(def => {
+    for (let i = 0; i < def.count; i++) {
+      deck.push({ uid: nextUid(), id: def.id });
+    }
+  });
+  return shuffle(deck);
+}
+
+function initGame(preserveNames = false) {
+  const oldNames = preserveNames && S.players ? S.players.map(p => p.name) : null;
+  const startEgfr = startEgfrOptions[startEgfrOptIdx];
+  const deck = buildDeck();
+  const events = shuffle(EVENT_DEFS.slice());
+
+  S = {
+    round: 1, maxRounds: 10, phase: 'action', activeIdx: 0, dockOpen: true,
+    viewMode: 'pano', rightTab: 'pyr',
+    selCardUid: null, mode: null, rot: 0,
+    gravBonus: false,
+    deck, discard: [],
+    eventDeck: events, currentEvent: null, eventNegated: false, skipNextEvent: false,
+    wormhole: [], // 蟲洞傳輸站（上限 3 張）
+    vectors: [],  // { uid, q, cardId, cells:[{d,a}], origCount, active, ownerIdx }
+    mines: [],    // { uid, q, d, a, type, name }
+    pyramid: { L1_2: { by: -1, preset: true } }, // 預先放置篩檢基石
+    combos: { L1: false, L2: false, L3: false },
+    l1Builders: [],      // 記錄已蓋過 L1 的玩家 idx（4人各1格）
+    l45Builders: [],     // 記錄已放過 L4/L5 徽章的玩家 idx（前3位不同玩家）
+    players: QUADS.map((q, idx) => ({
+      idx, q: q.q, qid: q.id, faction: q.faction,
+      name: oldNames ? oldNames[idx] : q.defaultName,
+      ap: 3, maxAp: 3, done: false, hydroCount: 0, hand: []
+    })),
+    ships: {},
+    lastDice: {},
+    logs: [],
+    gameOver: null // { win: bool, reason: string }
+  };
+
+  QUADS.forEach(q => {
+    S.ships[q.id] = {
+      q: q.q, qid: q.id,
+      egfr: startEgfr, uacr: 12,
+      d: egfrToD(startEgfr), a: uacrToA(12),
+      statin: false, antiplt: false,
+      glp1Buff: 0, inflam: 0, kLock: false
+    };
+  });
+
+  // 起手各抽 4 張
+  for (let i = 0; i < 4; i++) {
+    for (let k = 0; k < 4; k++) drawCard(i, true);
+  }
+  addLog(`🚀 任務啟動！開局 eGFR=${startEgfr}、UACR=12（A1 區 d12），請點擊任一星艦於右側操作。`, 'good');
+  flipRoundEvent();
+  renderAll();
+}
+
+function drawCard(pIdx, silent = false) {
+  const p = S.players[pIdx];
+  if (p.hand.length >= 6) {
+    if (!silent) showToast(`${p.name} 手牌已達 6 張上限`);
+    return false;
+  }
+  if (S.deck.length === 0) {
+    if (S.discard.length === 0) return false;
+    S.deck = shuffle(S.discard);
+    S.discard = [];
+    addLog('♻️ 共用牌庫耗盡，已將棄牌堆重新洗牌！', 'warn');
+  }
+  const c = S.deck.pop();
+  p.hand.push(c);
+  return true;
+}
+
+function flipRoundEvent() {
+  if (S.skipNextEvent) {
+    S.skipNextEvent = false;
+    S.eventNegated = true;
+    S.currentEvent = { id:'skip', title:'🛡️ L3 護腎力場攔截', type:'none', desc:'L3 滿層 Combo 生效！本回合原本的宇宙危機事件已被完全屏蔽。' };
+    addLog('🛡️ L3 Combo 生效：已跳過本回合危機事件！', 'good');
+    return;
+  }
+  S.eventNegated = false;
+  if (S.eventDeck.length === 0) S.eventDeck = shuffle(EVENT_DEFS.slice());
+  const ev = S.eventDeck.pop();
+  S.currentEvent = ev;
+  addLog(`⚠️ 第 ${S.round} 回合危機：【${ev.title}】— ${ev.desc}`, ev.type === 'tailwind' || ev.type === 'screenBoost' || ev.type === 'mdt' ? 'good' : 'warn');
+
+  // 即時生效型事件
+  if (ev.type === 'tailwind') {
+    QUADS.forEach((q, idx) => {
+      const sh = S.ships[q.id];
+      sh.egfr = Math.min(104, sh.egfr + 3);
+      sh.d = egfrToD(sh.egfr);
+      drawCard(idx, true);
+      spawnDelta(q.q, sh.d, sh.a, '+3 eGFR', '#4ade80');
+    });
+  } else if (ev.type === 'screenBoost') {
+    QUADS.forEach(q => {
+      const sh = S.ships[q.id];
+      sh.uacr = Math.max(0, sh.uacr - 25);
+      sh.a = uacrToA(sh.uacr);
+      spawnDelta(q.q, sh.d, sh.a, '-25 UACR', '#38bdf8');
+    });
+  } else if (ev.type === 'mdt') {
+    if (S.mines.length > 0) {
+      const rm = S.mines.shift();
+      addLog(`🧹 整合門診移除了 ${pName(QUADS[rm.q].id)} 象限的【${rm.name}】。`, 'good');
+    }
+  } else if (ev.type === 'inflam') {
+    ['N', 'S'].forEach(qid => { S.ships[qid].inflam = Math.min(2, S.ships[qid].inflam + 1); });
+  } else if (ev.type === 'nsaid') {
+    const picks = shuffle([0, 1, 2, 3]).slice(0, 2);
+    picks.forEach(q => spawnMineAhead(q, 'dehyd', 'NSAID腎毒地雷'));
+  } else if (ev.type === 'hyperKWave') {
+    const pick = Math.floor(Math.random() * 4);
+    spawnMineAhead(pick, 'hyperK', '高血鉀風暴雷');
+  }
+}
+
+function spawnMineAhead(q, type, name) {
+  const sh = S.ships[QUADS[q].id];
+  for (let step = 1; step <= 4; step++) {
+    const td = Math.min(20, sh.d + step);
+    const ta = sh.a;
+    if (!isOccupiedByMineOrVec(q, td, ta)) {
+      S.mines.push({ uid: nextUid(), q, d: td, a: ta, type, name });
+      addLog(`💣 【${pName(QUADS[q].id)}】航道前方生成副作用地雷：${name} (d${td},a${ta})`, 'danger');
+      return;
+    }
+  }
+}
+
+function isOccupiedByMineOrVec(q, d, a) {
+  if (S.mines.some(m => m.q === q && m.d === d && m.a === a)) return true;
+  if (S.vectors.some(v => v.q === q && v.cells.some(c => c.d === d && c.a === a))) return true;
+  return false;
+}
+
+// ============================================================================
+// 4. 玩家互動、卡牌操作、喝水縮圈與蟲洞傳輸
+// ============================================================================
+function selectShipPanel(idx, ev) {
+  if (ev) ev.stopPropagation();
+  const switched = (S.activeIdx !== idx);
+  S.activeIdx = idx;
+  if (switched) { S.selCardUid = null; S.mode = null; S.rot = 0; editingNameIdx = null; }
+  S.dockOpen = true;
+  renderAll();
+  const panel = document.getElementById('ship-command-panel');
+  if (panel) {
+    panel.classList.remove('panel-flash');
+    void panel.offsetWidth;
+    panel.classList.add('panel-flash');
+  }
+}
+function toggleDock() { S.dockOpen = !S.dockOpen; renderAll(); }
+function zoomSelectedShip() { S.viewMode = S.activeIdx; renderAll(); }
+function setViewMode(vm) { S.viewMode = vm; renderAll(); }
+function setRightTab(t) { S.rightTab = t; renderAll(); }
+function cancelActiveMode() { S.mode = null; S.rot = 0; renderAll(); }
+function rotateActiveShape() {
+  S.rot = (S.rot + 1) % 4;
+  renderAll();
+}
+function setMode(m) {
+  if (S.gameOver) return;
+  if (S.phase !== 'action') return showToast('目前非行動階段');
+  S.mode = (S.mode === m) ? null : m;
+  S.rot = 0;
+  renderAll();
+}
+function selectHandCard(uid) {
+  if (S.gameOver) return;
+  if (S.selCardUid === uid) {
+    S.selCardUid = null;
+    if (S.mode === 'self' || S.mode === 'consult') S.mode = null;
+  } else {
+    S.selCardUid = uid;
+    S.mode = null;
+    S.rot = 0;
+  }
+  renderAll();
+}
+function removeCardFromHand(p, uid, toDiscard = true) {
+  const idx = p.hand.findIndex(c => c.uid === uid);
+  if (idx < 0) return null;
+  const [c] = p.hand.splice(idx, 1);
+  if (toDiscard) S.discard.push(c);
+  if (S.selCardUid === uid) S.selCardUid = null;
+  return c;
+}
+
+// 喝水推進（0 AP 棄牌縮圈 G 骰）
+function doHydrateWithSelected() {
+  if (S.gameOver) return;
+  const p = getActivePlayer();
+  if (!S.selCardUid) return showToast('請先點選一張手牌作為喝水燃料');
+  const maxH = getHydroMax(p.qid);
+  if (p.hydroCount >= maxH) {
+    return showToast(maxH === 2 ? '🚫 船頭已進入 G4–G5 限水區，最多只能棄 2 張！' : '本回合已達喝水最大縮圈上限 (4張)');
+  }
+  const c = removeCardFromHand(p, S.selCardUid, true);
+  p.hydroCount++;
+  const rangeMax = getGMaxRange(p.hydroCount);
+  addLog(`💧 【${p.name}】棄掉《${getCardDef(c.id).name}》進行補水推進（累計 ${p.hydroCount} 張 → G骰縮圈 1–${rangeMax}）`, 'good');
+  spawnDelta(p.q, S.ships[p.qid].d, S.ships[p.qid].a, `💧G骰1-${rangeMax}`, '#22d3ee');
+  S.mode = null;
+  renderAll();
+}
+
+// 抽牌 (1 AP)
+function doDrawCard() {
+  if (S.gameOver) return;
+  const p = getActivePlayer();
+  if (p.ap < 1) return showToast('AP 不足');
+  if (p.hand.length >= 6) return showToast('手牌已滿 (6張)');
+  if (drawCard(p.idx)) {
+    p.ap -= 1;
+    addLog(`🃏 【${p.name}】花費 1 AP 抽取 1 張牌。`);
+    renderAll();
+  }
+}
+
+// 裝備船體光盾 (Statin / Antiplatelet, 1 AP)
+function doEquipShield(targetQid) {
+  if (S.gameOver) return;
+  const p = getActivePlayer();
+  const cObj = p.hand.find(c => c.uid === S.selCardUid);
+  if (!cObj) return;
+  const def = getCardDef(cObj.id);
+  const isSelf = (targetQid === p.qid);
+  const cost = isSelf ? 1 : 2;
+  if (p.ap < cost) return showToast(`AP 不足（需要 ${cost} AP）`);
+  const sh = S.ships[targetQid];
+  if (def.shieldType === 'statin' && sh.statin) return showToast('該星艦已裝備 Statin 六角光盾');
+  if (def.shieldType === 'antiplt' && sh.antiplt) return showToast('該星艦已裝備 Antiplatelet 電漿光環');
+
+  p.ap -= cost;
+  removeCardFromHand(p, cObj.uid, true);
+  if (def.shieldType === 'statin') sh.statin = true;
+  if (def.shieldType === 'antiplt') sh.antiplt = true;
+  addLog(`🛡️ 【${p.name}】為【${pName(targetQid)}】裝備《${def.name}》船體光盾（消耗 ${cost} AP）！`, 'good');
+  spawnDelta(sh.q, sh.d, sh.a, def.shieldType === 'statin' ? '🛡️六角光盾' : '🟣偏轉光環', '#fde047');
+  renderAll();
+}
+
+// 臨床支援卡使用 (1 AP)
+function doUseSupportCard() {
+  if (S.gameOver) return;
+  const p = getActivePlayer();
+  const cObj = p.hand.find(c => c.uid === S.selCardUid);
+  if (!cObj) return;
+  const def = getCardDef(cObj.id);
+  if (p.ap < 1) return showToast('AP 不足');
+
+  if (def.supportType === 'disarmAny') {
+    if (S.mines.length === 0) return showToast('場上目前沒有地雷可拆');
+    setMode('disarmAny');
+    showToast('請點擊版圖上任意 1 顆地雷進行拆除');
+  } else if (def.supportType === 'clearK') {
+    p.ap -= 1;
+    removeCardFromHand(p, cObj.uid, true);
+    const before = S.mines.length;
+    S.mines = S.mines.filter(m => m.type !== 'hyperK');
+    QUADS.forEach(q => { S.ships[q.id].kLock = false; });
+    addLog(`🧪 【${p.name}】施放《降鉀樹脂》清除 ${before - S.mines.length} 顆高血鉀雷並解除 A 軸鎖定！`, 'good');
+    renderAll();
+  } else if (def.supportType === 'hydrate') {
+    const sh = S.ships[p.qid];
+    if (S.mines.some(m => m.type === 'dehyd')) {
+      setMode('disarmDeh');
+      showToast('請點擊任一脫水地雷拆除，或直接再按一次按鈕改為回復 eGFR');
+    } else if (sh.egfr >= 30) {
+      p.ap -= 1;
+      removeCardFromHand(p, cObj.uid, true);
+      sh.egfr = Math.min(104, sh.egfr + 5);
+      sh.d = egfrToD(sh.egfr);
+      addLog(`💧 【${p.name}】使用《精準輸液水合》為本艦回復 +5 eGFR！`, 'good');
+      spawnDelta(sh.q, sh.d, sh.a, '+5 eGFR', '#22d3ee');
+      renderAll();
+    } else {
+      showToast('G4–G5 晚期限水階段禁止輸液加血（僅可拆脫水雷）');
+    }
+  }
+}
+
+// L1 滿層 Combo：多餘生活卡轉化（免費拆雷或 +1 AP）
+function doL1ConvertLife(kind) {
+  if (!S.combos.L1) return;
+  const p = getActivePlayer();
+  const cObj = p.hand.find(c => c.uid === S.selCardUid);
+  if (!cObj || getCardDef(cObj.id).cat !== 'life') return;
+  if (kind === 'ap') {
+    removeCardFromHand(p, cObj.uid, true);
+    p.ap += 1;
+    addLog(`🌟 L1 Combo：【${p.name}】轉化生活卡《${getCardDef(cObj.id).name}》獲得 +1 AP！`, 'good');
+    renderAll();
+  } else if (kind === 'disarm') {
+    if (S.mines.length === 0) return showToast('場上沒有地雷可拆');
+    setMode('l1FreeDisarm');
+    showToast('請點擊版圖任意 1 顆地雷免費拆除');
+  }
+}
+
+// 蟲洞傳輸站存取
+function getWormholeCost() {
+  if (S.combos.L3 || (S.currentEvent && S.currentEvent.type === 'mdt')) return 0;
+  return 1;
+}
+function doSendToWormhole() {
+  if (S.gameOver) return;
+  const p = getActivePlayer();
+  if (!S.selCardUid) return showToast('請先選取手牌');
+  if (S.wormhole.length >= 3) return showToast('🌀 蟲洞傳輸站已滿（上限 3 張）');
+  const cost = getWormholeCost();
+  if (p.ap < cost) return showToast(`AP 不足（需要 ${cost} AP）`);
+  p.ap -= cost;
+  const c = removeCardFromHand(p, S.selCardUid, false);
+  S.wormhole.push({ card: c, from: p.name });
+  addLog(`🌀 【${p.name}】將《${getCardDef(c.id).name}》傳入蟲洞傳輸站（消耗 ${cost} AP）。`);
+  S.rightTab = 'evt';
+  renderAll();
+}
+function doTakeFromWormhole(slotIdx) {
+  if (S.gameOver) return;
+  const p = getActivePlayer();
+  const item = S.wormhole[slotIdx];
+  if (!item) return;
+  if (p.hand.length >= 6) return showToast('手牌已達 6 張上限');
+  const cost = getWormholeCost();
+  if (p.ap < cost) return showToast(`AP 不足（需要 ${cost} AP）`);
+  p.ap -= cost;
+  S.wormhole.splice(slotIdx, 1);
+  p.hand.push(item.card);
+  addLog(`🌀 【${p.name}】從蟲洞傳輸站接收《${getCardDef(item.card.id).name}》（消耗 ${cost} AP）。`, 'good');
+  renderAll();
+}
+
+function endCurrentDoctor() {
+  if (S.gameOver) return;
+  const p = getActivePlayer();
+  p.done = true;
+  S.selCardUid = null; S.mode = null;
+  const next = S.players.findIndex((x, i) => i > S.activeIdx && !x.done);
+  const wrap = next >= 0 ? next : S.players.findIndex(x => !x.done);
+  if (wrap >= 0) {
+    S.activeIdx = wrap;
+    showToast(`切換至下一位醫師：${S.players[wrap].name}`);
+    renderAll();
+  } else {
+    showToast('全體 4 位醫師皆已完成行動，可立即結算本回合雙骰！');
+    renderAll();
+    requestDualDice();
+  }
+}
+
+// ============================================================================
+// 5. 多格向量合法性檢核、佈署與最深格地雷生成
+// ============================================================================
+function validatePlacement(cardDef, targetQ, d0, a0, rot, isConsult) {
+  const cells = getPlacedCells(cardDef, d0, a0, rot);
+  for (const c of cells) {
+    if (c.d < 0 || c.d > 20 || c.a < 0 || c.a > 8) {
+      return { ok: false, reason: '超出 21×9 象限邊界', cells };
+    }
+    if (isOccupiedByMineOrVec(targetQ, c.d, c.a)) {
+      return { ok: false, reason: '與既有向量或副作用地雷重疊', cells };
+    }
+    if (cardDef.maxD !== undefined && c.d > cardDef.maxD) {
+      const minEgfr = 100 - cardDef.maxD * 5;
+      return { ok: false, reason: `${cardDef.name} 全塊須位於 eGFR ≥ ${minEgfr} 區`, cells };
+    }
+    if (cardDef.minA !== undefined && c.a < cardDef.minA) {
+      return { ok: false, reason: `${cardDef.name} 須佈署於 A2–A3 區`, cells };
+    }
+  }
+  const deepest = isConsult ? findDeepestCell(cells) : null;
+  return { ok: true, reason: '可合法佈署', cells, deepest };
+}
+
+function handleCellClick(info) {
+  if (S.gameOver || !info) return;
+  const p = getActivePlayer();
+
+  // 無模式時：在全景點擊空象限即放大該象限
+  if (!S.mode) {
+    if (S.viewMode === 'pano') {
+      S.viewMode = info.q;
+      renderAll();
+    }
+    return;
+  }
+
+  // 模式：重啟冷卻中的剩餘向量 / 生病日手動停藥 (1 AP)
+  if (S.mode === 'toggleVec') {
+    const vec = S.vectors.find(v => v.q === info.q && v.cells.some(c => c.d === info.d && c.a === info.a));
+    if (!vec) return showToast('請點擊一組向量方塊的剩餘格位');
+    if (p.ap < 1) return showToast('AP 不足');
+    p.ap -= 1;
+    vec.active = !vec.active;
+    const def = getCardDef(vec.cardId);
+    addLog(`🔧 【${p.name}】花費 1 AP 將《${def.name}》（剩餘 ${vec.cells.length}/${vec.origCount} 格）切換為【${vec.active ? '啟用' : '暫停冷卻'}】。`, 'good');
+    S.mode = null;
+    renderAll();
+    return;
+  }
+
+  // 模式：拆雷（抽血卡 / 脫水卡 / L1免費拆雷）
+  if (S.mode === 'disarmAny' || S.mode === 'disarmDeh' || S.mode === 'l1FreeDisarm') {
+    const mIdx = S.mines.findIndex(m => m.q === info.q && m.d === info.d && m.a === info.a);
+    if (mIdx < 0) return showToast('請點擊地雷所在格位');
+    const mine = S.mines[mIdx];
+    if (S.mode === 'disarmDeh' && mine.type !== 'dehyd') return showToast('此卡僅可拆除脫水類型地雷');
+
+    if (S.mode === 'l1FreeDisarm') {
+      removeCardFromHand(p, S.selCardUid, true);
+      S.mines.splice(mIdx, 1);
+      addLog(`🌟 L1 Combo：【${p.name}】以生活卡免費拆除【${mine.name}】！`, 'good');
+    } else {
+      if (p.ap < 1) return showToast('AP 不足');
+      p.ap -= 1;
+      const c = removeCardFromHand(p, S.selCardUid, true);
+      S.mines.splice(mIdx, 1);
+      if (S.mode === 'disarmAny') drawCard(p.idx, true);
+      addLog(`🧹 【${p.name}】以《${getCardDef(c.id).name}》拆除【${mine.name}】！`, 'good');
+    }
+    S.mode = null;
+    renderAll();
+    return;
+  }
+
+  // 模式：自區佈署 (1 AP) 或 跨區會診 (2 AP)
+  if (S.mode === 'self' || S.mode === 'consult') {
+    const cObj = p.hand.find(c => c.uid === S.selCardUid);
+    if (!cObj) { S.mode = null; renderAll(); return; }
+    const def = getCardDef(cObj.id);
+    const isConsult = (S.mode === 'consult');
+
+    if (!isConsult && info.q !== p.q) return showToast('自區佈署僅限放置於自己象限（跨區請選「跨區會診」）');
+    if (isConsult && info.q === p.q) return showToast('跨區會診須放置於隊友象限');
+    const cost = isConsult ? 2 : 1;
+    if (p.ap < cost) return showToast(`AP 不足（需要 ${cost} AP）`);
+
+    const check = validatePlacement(def, info.q, info.d, info.a, S.rot, isConsult);
+    if (!check.ok) return showToast(`❌ 無法放置：${check.reason}`);
+
+    p.ap -= cost;
+    removeCardFromHand(p, cObj.uid, true);
+    S.vectors.push({
+      uid: nextUid(), q: info.q, cardId: def.id,
+      cells: check.cells, origCount: check.cells.length,
+      active: true, ownerIdx: p.idx
+    });
+    addLog(`📐 【${p.name}】在【${pName(QUADS[info.q].id)}】象限${isConsult ? '跨區會診' : '佈署'}《${def.name}》（${check.cells.length}格，消耗 ${cost} AP）。`, 'good');
+
+    // 跨區會診副作用地雷：鎖定最靠近黑洞的格子（d最大、平手取a最大）
+    if (isConsult && check.deepest) {
+      spawnConsultMine(p, def, check.deepest);
+    }
+
+    S.mode = null;
+    S.rot = 0;
+    renderAll();
+  }
+}
+
+function spawnConsultMine(p, def, deepest) {
+  const myShip = S.ships[p.qid];
+  let md = deepest.d, ma = deepest.a;
+  let projected = false;
+
+  // 若最深格位於自己船尾後方，改投射至船頭前方 1–2 格
+  if (md < myShip.d) {
+    projected = true;
+    md = Math.min(20, myShip.d + 1);
+    ma = myShip.a;
+    if (isOccupiedByMineOrVec(p.q, md, ma)) md = Math.min(20, myShip.d + 2);
+  }
+  // 確保落點不與既有重疊
+  if (isOccupiedByMineOrVec(p.q, md, ma)) {
+    const dirs = [[1,0],[0,1],[0,-1],[-1,0]];
+    for (const [dd, da] of dirs) {
+      const nd = md + dd, na = ma + da;
+      if (nd >= 0 && nd <= 20 && na >= 0 && na <= 8 && !isOccupiedByMineOrVec(p.q, nd, na)) {
+        md = nd; ma = na; break;
+      }
+    }
+  }
+  const mineObj = { uid: nextUid(), q: p.q, d: md, a: ma, type: def.mineType || 'nausea', name: def.mineName || '會診副作用雷' };
+  S.mines.push(mineObj);
+  addLog(`💣 跨區會診反噬：【${p.name}】象限${projected ? '船頭前方投射' : '最深格同步'}生成【${mineObj.name}】(d${md}, a${ma})！`, 'danger');
+  spawnDelta(p.q, md, ma, `💣${mineObj.name}`, '#f43f5e');
+
+  // 若 L2 滿層 Combo 已啟動，彈出 1 格偏移微調視窗
+  if (S.combos.L2) {
+    openMineNudgeModal(mineObj);
+  }
+}
+
+function openMineNudgeModal(mineObj) {
+  const opts = [
+    { label: '⬆️ 往 G1 偏移 1 格', dd: -1, da: 0 },
+    { label: '⬇️ 往 G5 偏移 1 格', dd: 1,  da: 0 },
+    { label: '➡️ 往 A1 偏移 1 格', dd: 0,  da: -1 },
+    { label: '⬅️ 往 A3 偏移 1 格', dd: 0,  da: 1 }
+  ];
+  let html = `<p style="font-size:12px;color:#cbd5e1;margin-top:0">🌟 <strong>L2 滿層 Combo 生效</strong>：你可將剛生成的【${mineObj.name}】(目前 d${mineObj.d}, a${mineObj.a}) 往相鄰方向微調 1 格以閃避航道：</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">`;
+  opts.forEach((o, i) => {
+    const nd = mineObj.d + o.dd, na = mineObj.a + o.da;
+    const valid = nd >= 0 && nd <= 20 && na >= 0 && na <= 8 && !isOccupiedByMineOrVec(mineObj.q, nd, na);
+    html += `<button ${valid ? '' : 'disabled'} onclick="applyMineNudge('${mineObj.uid}',${nd},${na})">${o.label} ${valid ? `(d${nd},a${na})` : '(無法)'}</button>`;
+  });
+  html += `</div>`;
+  openModal('🌟 L2 Combo：副作用地雷 1 格偏移', html, `<button onclick="closeModal()">維持原位</button>`);
+}
+function applyMineNudge(uid, nd, na) {
+  const m = S.mines.find(x => x.uid === uid);
+  if (m) {
+    m.d = nd; m.a = na;
+    addLog(`🌟 L2 偏移微調：【${m.name}】已移至 (d${nd}, a${na})。`, 'good');
+  }
+  closeModal();
+  renderAll();
+}
+
+// ============================================================================
+// 6. 5-4-3-2-1 嚴格磚牆金字塔建造與全員接力勝利判定
+// ============================================================================
+function isPyramidLocked() {
+  const anyHalf = QUADS.some(q => S.ships[q.id].egfr <= 4);
+  return anyHalf || S.mines.length >= 4;
+}
+function isBrickUnlocked(brick) {
+  if (S.pyramid[brick.id]) return false;
+  return brick.req.every(reqId => !!S.pyramid[reqId]);
+}
+
+function clickBrick(brickId) {
+  if (S.gameOver) return;
+  const brick = BRICK_MAP[brickId];
+  if (!brick || S.pyramid[brickId]) return;
+  if (isPyramidLocked()) return showToast('🔒 金字塔緊急鎖定中！請先解除半墜入或將場上地雷壓至 3 顆以下');
+  if (!isBrickUnlocked(brick)) return showToast('🧱 嚴格磚牆規則：必須先蓋好下方支撐的兩塊磚才能施工！');
+
+  const p = getActivePlayer();
+  if (p.ap < brick.cost) return showToast(`AP 不足（建造此磚需要 ${brick.cost} AP）`);
+
+  // 塔尖勝利宣告（第 4 位壓軸玩家）
+  if (brick.layer === 'apex') {
+    if (S.l45Builders.includes(p.idx)) {
+      return showToast('🏆 塔尖須由尚未放置 L4/L5 徽章的第 4 位壓軸玩家宣告！');
+    }
+    if (QUADS.some(q => S.ships[q.id].egfr <= 4)) {
+      return showToast('⚠️ 尚有星艦處於半墜入危急狀態，無法躍遷！');
+    }
+    p.ap -= 1;
+    S.pyramid[brick.id] = { by: p.idx };
+    S.gameOver = { win: true, reason: `由【${p.name}】壓軸點亮 KDIGO 塔尖躍遷信標，四艘星艦成功脫離洗腎黑洞！` };
+    addLog(`🏆 全隊大勝利！${S.gameOver.reason}`, 'good');
+    renderAll();
+    showGameOverModal();
+    return;
+  }
+
+  // 各層資格檢核
+  if (brick.layer === 'L1' && S.l1Builders.includes(p.idx)) {
+    return showToast('🧱 L1 地基須由 4 位玩家各負責 1 格，你已完成自己的地基格！');
+  }
+  if (brick.layer === 'L2' && brick.faction && p.faction !== brick.faction) {
+    return showToast(`🧱 L2 陣營對稱規則：此格須由【${brick.faction === 'DM' ? '糖尿病' : '高血壓'}】陣營玩家放置！`);
+  }
+  if (brick.id === 'L2_0' && S.ships[p.qid].egfr < 30) {
+    return showToast('⚠️ Metformin 切點限制：你的星艦 eGFR 已低於 30，無法安裝！');
+  }
+  if (brick.id === 'L3_1' && S.mines.some(m => m.type === 'hyperK')) {
+    return showToast('⚠️ ns-MRA 限制：場上尚有未拆除的高血鉀地雷！');
+  }
+  if ((brick.layer === 'L4' || brick.layer === 'L5') && S.l45Builders.includes(p.idx)) {
+    return showToast('🏅 4人接力終局：你已放置過 1 枚徽章，請交棒給其他隊友！');
+  }
+
+  // 檢查選取的手牌（若未選牌則自動找手牌中第一張符合的牌）
+  let cardObj = p.hand.find(c => c.uid === S.selCardUid && brick.cards.includes(c.id));
+  if (!cardObj) cardObj = p.hand.find(c => brick.cards.includes(c.id));
+  if (!cardObj) {
+    const reqNames = brick.cards.map(id => getCardDef(id).name).join(' / ');
+    return showToast(`手牌中沒有符合的卡牌（需要：${reqNames}）`);
+  }
+
+  // 執行建造
+  p.ap -= brick.cost;
+  removeCardFromHand(p, cardObj.uid, true);
+  S.pyramid[brick.id] = { by: p.idx, cardId: cardObj.id };
+  if (brick.layer === 'L1') S.l1Builders.push(p.idx);
+  if (brick.layer === 'L4' || brick.layer === 'L5') S.l45Builders.push(p.idx);
+
+  addLog(`🏛️ 【${p.name}】投入《${getCardDef(cardObj.id).name}》完成金字塔【${brick.label}】（消耗 ${brick.cost} AP）！`, 'good');
+  checkPyramidCombos();
+  renderAll();
+}
+
+function checkPyramidCombos() {
+  // L1 滿層（4 張生活卡全就位）
+  if (!S.combos.L1 && ['L1_0','L1_1','L1_3','L1_4'].every(id => S.pyramid[id])) {
+    S.combos.L1 = true;
+    QUADS.forEach(q => {
+      const sh = S.ships[q.id];
+      sh.uacr = Math.max(0, sh.uacr - 15);
+      sh.a = uacrToA(sh.uacr);
+    });
+    addLog('🌟 【L1 地基滿層 Combo 啟動！】全隊 UACR -15；常駐 RASi 效果大幅強化，且多餘生活卡可轉為免費拆雷或 +1 AP！', 'good');
+    showToast('🌟 L1 地基滿層 Combo 啟動！');
+  }
+  // L2 滿層
+  if (!S.combos.L2 && ['L2_0','L2_1','L2_2','L2_3'].every(id => S.pyramid[id])) {
+    S.combos.L2 = true;
+    const rescued = QUADS.filter(q => S.ships[q.id].egfr <= 14);
+    if (rescued.length > 0) {
+      rescued.forEach(q => { S.ships[q.id].egfr += 6; S.ships[q.id].d = egfrToD(S.ships[q.id].egfr); });
+    } else {
+      S.players.forEach((p, idx) => drawCard(idx, true));
+    }
+    addLog('🌟 【L2 一線滿層 Combo 啟動！】全隊抽牌/急救；常駐每回合 G 骰減傷 2 點，跨區會診地雷可偏移 1 格！', 'good');
+    showToast('🌟 L2 一線滿層 Combo 啟動！');
+  }
+  // L3 滿層
+  if (!S.combos.L3 && ['L3_0','L3_1','L3_2'].every(id => S.pyramid[id])) {
+    S.combos.L3 = true;
+    const removed = S.mines.splice(0, 3).length;
+    S.skipNextEvent = true;
+    addLog(`🌟 【L3 進階滿層 Combo 啟動！】立即清除 ${removed} 顆地雷＋屏蔽下回合危機；常駐 A 骰漂移減半且蟲洞傳輸 0 AP！`, 'good');
+    showToast('🌟 L3 進階滿層 Combo 啟動！');
+  }
+}
+
+// ============================================================================
+// 7. 雙骰數值結算（喝水縮圈重擲 G 骰 + 階梯升級 A 骰 + 單格炸毀向量）
+// ============================================================================
+function toggleGravBonus() {
+  S.gravBonus = !S.gravBonus;
+  renderAll();
+}
+
+function requestDualDice() {
+  if (S.gameOver) return;
+  const dryPlayers = S.players.filter(p => p.hydroCount === 0);
+  if (dryPlayers.length > 0) {
+    const names = dryPlayers.map(p => `<strong>${p.name}</strong>`).join('、');
+    openModal(
+      '⚠️ 脫水警訊（未棄牌喝水）',
+      `<p style="font-size:13px;color:#fecaca;line-height:1.6">以下醫師本回合尚未棄牌補水：${names}。</p>
+       <p style="font-size:12px;color:#cbd5e1;line-height:1.55">依規則未補水將觸發<strong>前腎性 AKI 脫水懲罰（G 骰強制固定 -12 eGFR）</strong>。確定要立刻結算本回合雙骰，還是先回去補水？</p>`,
+      `<button onclick="closeModal()">先回去補水</button><button class="btn-rose" onclick="closeModal(); executeDualDice()">硬扛脫水並結算</button>`
+    );
+    return;
+  }
+  executeDualDice();
+}
+
+function executeDualDice() {
+  if (S.gameOver) return;
+  S.phase = 'dice';
+  S.mode = null; S.selCardUid = null;
+  resolveDualDice();
+}
+
+function resolveDualDice() {
+  const ev = S.currentEvent;
+  const sickDayActive = (ev && ev.type === 'sickday' && !S.eventNegated);
+  let minEgfrVal = Math.min(...QUADS.map(q => S.ships[q.id].egfr));
+
+  addLog(`══════ 🎲 第 ${S.round} 回合黑洞雙骰結算 ══════`, 'warn');
+
+  QUADS.forEach((q, pIdx) => {
+    const p = S.players[pIdx];
+    const sh = S.ships[q.id];
+    const prevD = sh.d, prevA = sh.a, prevUacr = sh.uacr;
+    const notes = [];
+
+    // 1. G 骰縮圈重擲（0 張強制 12；1..4 張為 1..12 / 1..9 / 1..6 / 1..3）
+    const gMax = getGMaxRange(p.hydroCount);
+    const gRaw = (gMax === 0) ? 12 : (1 + Math.floor(Math.random() * gMax));
+    let gDmg = gRaw;
+    if (gMax === 0) notes.push('脫水強制-12');
+
+    // 區域引力開關（選配）
+    if (S.gravBonus) {
+      const bonus = sh.egfr < 15 ? 6 : sh.egfr < 30 ? 4 : sh.egfr < 45 ? 2 : 0;
+      if (bonus > 0) { gDmg += bonus; notes.push(`引力+${bonus}`); }
+    }
+
+    // 危機事件 G 軸加成
+    if (ev && !S.eventNegated) {
+      if (ev.type === 'htnCrisis' && q.faction === 'HTN') {
+        if (sh.antiplt) notes.push('光環擋危象');
+        else { gDmg += 3; notes.push('血壓危象+3'); }
+      }
+      if (ev.type === 'contrast' && sh.egfr === minEgfrVal) {
+        const cDmg = p.hydroCount >= 2 ? 2 : 5;
+        gDmg += cDmg; notes.push(`顯影劑+${cDmg}`);
+      }
+      if (ev.type === 'ascvd' && !sh.statin && !sh.antiplt) {
+        gDmg += 4; notes.push('ASCVD無盾+4');
+      }
+      if (ev.type === 'hypogly' && q.faction === 'DM' && p.hydroCount === 0) {
+        gDmg += 3; notes.push('低血糖+3');
+      }
+      if (ev.type === 'cardiorenal' && sh.egfr < 30) {
+        gDmg += 3; notes.push('心腎潮汐+3');
+      }
+    }
+
+    // 生病日未手動停藥懲罰（RASi / SGLT2i / Metformin）
+    if (sickDayActive) {
+      const badVecs = S.vectors.filter(v => v.q === q.q && v.active && getCardDef(v.cardId).sadmans);
+      if (badVecs.length > 0) {
+        const sDmg = badVecs.length * 4;
+        gDmg += sDmg;
+        notes.push(`生病日未停藥+${sDmg}`);
+      }
+    }
+
+    // L2 Combo 常駐 -2 與 GLP-1 持續減傷
+    if (S.combos.L2) { gDmg = Math.max(1, gDmg - 2); notes.push('L2減2'); }
+    if (sh.glp1Buff > 0) { gDmg = Math.max(1, gDmg - 2); sh.glp1Buff--; notes.push('GLP1續減2'); }
+
+    // 2. A 骰階梯升級（A1 區 d12；UACR ≥ 30 改擲 d20×10）
+    const isHighA = (sh.uacr >= 30);
+    const aDieRoll = isHighA ? (1 + Math.floor(Math.random() * 20)) : (1 + Math.floor(Math.random() * 12));
+    let aGain = isHighA ? aDieRoll * 10 : aDieRoll;
+    if (ev && !S.eventNegated && ev.type === 'lostFU') {
+      aGain = Math.round(aGain * 1.2); notes.push('失聯+20%A');
+    }
+    if (ev && !S.eventNegated && ev.type === 'salt') {
+      aGain += 18; notes.push('高鹽+18A');
+    }
+    if (sh.inflam > 0) {
+      aGain += 60 * sh.inflam; notes.push(`發炎+${60 * sh.inflam}A`);
+    }
+    if (S.combos.L3) {
+      aGain = Math.ceil(aGain * 0.5); notes.push('L3半減A');
+    }
+
+    // 3. 預估落點與路徑掃描（攔截啟用中向量 → 單格炸毀、剩餘格進冷卻）
+    const projEgfr = Math.max(0, sh.egfr - gDmg);
+    const projUacr = sh.uacr + aGain;
+    const projD = egfrToD(projEgfr);
+    const projA = uacrToA(projUacr);
+
+    const path = tracePath(prevD, prevA, projD, projA);
+    let vecHits = 0;
+    const triggeredVecUids = new Set();
+
+    for (const pt of path) {
+      if (vecHits >= 2) break;
+      const vec = S.vectors.find(v => v.q === q.q && v.active && !triggeredVecUids.has(v.uid) && v.cells.some(c => c.d === pt.d && c.a === pt.a));
+      if (!vec) continue;
+
+      triggeredVecUids.add(vec.uid);
+      vecHits++;
+      const def = getCardDef(vec.cardId);
+
+      // Metformin 滯留 G4 以下警訊
+      if (def.id === 'metformin' && sh.egfr < 30) {
+        gDmg += 3; notes.push('Metformin滯留G4(+3傷)');
+      } else {
+        let egfrSave = def.egfrBoost || 0;
+        if (def.id === 'metformin' && q.faction !== 'DM') egfrSave = 3;
+        let uacrSave = def.uacrDrop || 0;
+        if (def.id === 'rasi' && S.combos.L1) uacrSave = 110;
+        if (sh.kLock && uacrSave > 0) {
+          uacrSave = Math.floor(uacrSave * 0.3);
+          notes.push('高鉀鎖A軸');
+        }
+        gDmg = Math.max(0, gDmg - egfrSave);
+        aGain -= uacrSave;
+        if (def.id === 'glp1') sh.glp1Buff = 1;
+        if (def.id === 'nsmra' && sh.inflam > 0) { sh.inflam = 0; notes.push('清除發炎'); }
+        notes.push(`🛡️${def.name.split(' ')[0]}(G-${egfrSave}/A-${uacrSave})`);
+      }
+
+      // 碰觸到的那一格炸毀清空，剩餘格進冷卻（若全空則整塊移除）
+      const hitIdx = vec.cells.findIndex(c => c.d === pt.d && c.a === pt.a);
+      if (hitIdx >= 0) {
+        const blast = vec.cells.splice(hitIdx, 1)[0];
+        explosions.push({ q: q.q, d: blast.d, a: blast.a, t: 0, color: def.color });
+      }
+      if (vec.cells.length === 0) {
+        S.vectors = S.vectors.filter(v => v.uid !== vec.uid);
+        notes.push('方塊耗盡');
+      } else {
+        vec.active = false;
+        notes.push(`餘${vec.cells.length}格冷卻`);
+      }
+    }
+
+    // 4. 檢查路徑上是否踩到副作用地雷
+    for (const pt of path) {
+      const mIdx = S.mines.findIndex(m => m.q === q.q && m.d === pt.d && m.a === pt.a);
+      if (mIdx >= 0) {
+        const mine = S.mines.splice(mIdx, 1)[0];
+        explosions.push({ q: q.q, d: mine.d, a: mine.a, t: 0, color: '#f43f5e' });
+        if (mine.type === 'hyperK') { sh.kLock = true; gDmg += 2; notes.push('💥高鉀雷(鎖A/+2G)'); }
+        else if (mine.type === 'dehyd') { gDmg += 4; notes.push('💥脫水雷(+4G)'); }
+        else if (mine.type === 'edema') { gDmg += 3; notes.push('💥水腫雷(+3G)'); }
+        else {
+          if (p.hand.length > 0) {
+            const lost = p.hand.pop();
+            S.discard.push(lost);
+            notes.push('💥噁心雷(棄1牌)');
+          } else {
+            gDmg += 2; notes.push('💥噁心雷(+2G)');
+          }
+        }
+      }
+    }
+
+    // 5. 套用最終 eGFR 與 UACR 變化
+    sh.egfr = Math.max(0, Math.min(104, sh.egfr - gDmg));
+    sh.uacr = Math.max(0, sh.uacr + aGain);
+    sh.d = egfrToD(sh.egfr);
+    sh.a = uacrToA(sh.uacr);
+
+    if (prevUacr >= 30 && sh.uacr < 30) {
+      notes.push('🎉壓回A1(降d12!)');
+      addLog(`🎉 【${p.name}】成功將蛋白尿壓回 A1 (<30)，下回合 A 骰降級回平緩的 d12！`, 'good');
+    }
+
+    const gText = gDmg > 0 ? `-${gDmg} eGFR` : '0 損';
+    const aText = aGain >= 0 ? `+${aGain} UACR` : `${aGain} UACR`;
+    spawnDelta(q.q, sh.d, sh.a, `${gText} | ${aText}`, gDmg >= 8 ? '#f43f5e' : gDmg === 0 ? '#4ade80' : '#fbbf24');
+
+    S.lastDice[q.id] = {
+      gRaw, gMax, gNet: gDmg,
+      aRoll: aDieRoll, isHighA, aNet: aGain,
+      notes: notes.join(' · ') || '平滑通過'
+    };
+    addLog(`🛰️ 【${p.name}】G骰(${gMax===0?'脫水12':`1-${gMax}擲${gRaw}`})→實扣 ${gDmg} (餘${sh.egfr})；A骰(${isHighA?`d20×10擲${aDieRoll}`:`d12擲${aDieRoll}`})→淨變 ${aText} (${sh.uacr})｜${S.lastDice[q.id].notes}`, sh.egfr <= 4 ? 'danger' : '');
+  });
+
+  // 6. 勝負檢查（任一艦 eGFR ≤ 0 即完全沒入黑洞失敗）
+  const fallen = QUADS.find(q => S.ships[q.id].egfr <= 0);
+  if (fallen) {
+    S.gameOver = { win: false, reason: `【${pName(fallen.id)}】星艦 eGFR 跌破底線（≤ 0），完全沒入洗腎黑洞事件視界！` };
+    addLog(`💀 任務失敗！${S.gameOver.reason}`, 'danger');
+    renderAll();
+    showGameOverModal();
+    return;
+  }
+
+  // 第 3、6、9 回合定期臨床再評估
+  if (S.round === 3 || S.round === 6 || S.round === 9) {
+    const safeCount = QUADS.filter(q => S.ships[q.id].egfr >= 30).length;
+    if (safeCount >= 3) {
+      S.players.forEach((p, idx) => drawCard(idx, true));
+      addLog(`📋 第 ${S.round} 回合定期再評估通過（${safeCount}/4 艦維持 G1–G3b）：全體醫師額外獎勵抽 1 張牌！`, 'good');
+    } else {
+      addLog(`📋 第 ${S.round} 回合定期再評估警示（僅 ${safeCount}/4 艦在 G3b 以上）：未獲補牌獎勵，請加速建構金字塔！`, 'warn');
+    }
+  }
+
+  // 超過最大回合數檢查
+  if (S.round >= S.maxRounds) {
+    S.gameOver = { win: false, reason: `已達第 ${S.maxRounds} 回合引力極限，未能即時完成 KDIGO 金字塔塔尖躍遷宣告！` };
+    addLog(`⌛ 時間耗盡！${S.gameOver.reason}`, 'danger');
+    renderAll();
+    showGameOverModal();
+    return;
+  }
+
+  // 進入下一回合
+  S.round++;
+  S.phase = 'action';
+  S.activeIdx = 0;
+  S.dockOpen = true;
+  S.players.forEach((p, idx) => {
+    p.ap = p.maxAp; p.done = false; p.hydroCount = 0;
+    for (let k = 0; k < 3; k++) drawCard(idx, true);
+  });
+  flipRoundEvent();
+  S.rightTab = 'evt';
+  renderAll();
+}
+
+function tracePath(d0, a0, d1, a1) {
+  const pts = [{ d: d0, a: a0 }];
+  const steps = Math.max(Math.abs(d1 - d0), Math.abs(a1 - a0), 1);
+  for (let i = 1; i <= steps; i++) {
+    const td = Math.round(d0 + ((d1 - d0) * i) / steps);
+    const ta = Math.round(a0 + ((a1 - a0) * i) / steps);
+    const last = pts[pts.length - 1];
+    if (last.d !== td || last.a !== ta) pts.push({ d: td, a: ta });
+  }
+  return pts;
+}
+
+// ============================================================================
+// 8. Canvas 繪製（45×45 水平翻轉風車 + 延伸黑洞尾端 + 21×9 放大鏡 + 星艦光盾）
+// ============================================================================
+const canvas = document.getElementById('board-canvas');
+const ctx = canvas.getContext('2d');
+let boardMetrics = { size: 600, cell: 13, padL: 56, padT: 32, padR: 16, padB: 38, cw: 30, ch: 20 };
+
+function resizeCanvas() {
+  const wrap = document.getElementById('board-wrap');
+  const rect = wrap.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(300, Math.floor(rect.width));
+  const h = Math.max(300, Math.floor(rect.height));
+  if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  boardMetrics.size = Math.min(w, h);
+  boardMetrics.w = w;
+  boardMetrics.h = h;
+  boardMetrics.cell = boardMetrics.size / 45;
+}
+
+// 科幻星艦 ＋ 船體實體光盾（Statin 金青六角光盾 / Antiplatelet 紫紅旋轉電漿環）
+function drawSciFiShip(cx, cy, angle, ship, qInfo, cellSize, isSelected) {
+  const p = S.players[ship.q];
+  const scale = Math.max(0.55, cellSize * 0.085);
+
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  // 圈選鎖定金黃旋轉準星
+  if (isSelected) {
+    ctx.save();
+    ctx.rotate(animAngle * 1.8);
+    const rr = Math.max(15, cellSize * 1.35);
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    for (let k = 0; k < 4; k++) {
+      ctx.rotate(Math.PI / 2);
+      ctx.beginPath(); ctx.moveTo(rr - 4, 0); ctx.lineTo(rr + 5, 0); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 裝備 Antiplatelet：紫紅旋轉電漿偏轉環
+  if (ship.antiplt) {
+    ctx.save();
+    ctx.rotate(-animAngle * 2.2);
+    const rRing = Math.max(13, cellSize * 1.18);
+    ctx.strokeStyle = '#f43f5e';
+    ctx.shadowColor = '#ec4899';
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath(); ctx.arc(0, 0, rRing, 0, Math.PI * 1.35); ctx.stroke();
+    ctx.strokeStyle = '#f472b6';
+    ctx.beginPath(); ctx.arc(0, 0, rRing * 0.9, Math.PI * 1.05, Math.PI * 1.9); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 裝備 Statin：金青色六角能量護盾
+  if (ship.statin) {
+    ctx.save();
+    const rHex = Math.max(12, cellSize * 1.04);
+    ctx.strokeStyle = '#fde047';
+    ctx.fillStyle = 'rgba(34, 211, 238, 0.16)';
+    ctx.shadowColor = '#22d3ee';
+    ctx.shadowBlur = 9;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i + Math.sin(animAngle) * 0.15;
+      const hx = Math.cos(a) * rHex, hy = Math.sin(a) * rHex;
+      if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 星艦本體旋轉至朝向黑洞（+X 為船頭）
+  ctx.rotate(angle);
+  ctx.scale(scale, scale);
+
+  // 喝水推進動態尾焰（依當回合棄牌張數變化長度）
+  const flameLen = 5 + p.hydroCount * 4 + Math.sin(animAngle * 14) * 2;
+  const fGrad = ctx.createLinearGradient(-10, 0, -10 - flameLen, 0);
+  fGrad.addColorStop(0, '#ffffff');
+  fGrad.addColorStop(0.4, p.hydroCount > 0 ? '#22d3ee' : '#fb923c');
+  fGrad.addColorStop(1, 'transparent');
+  ctx.fillStyle = fGrad;
+  ctx.beginPath();
+  ctx.moveTo(-9, -3.5);
+  ctx.lineTo(-10 - flameLen, 0);
+  ctx.lineTo(-9, 3.5);
+  ctx.closePath();
+  ctx.fill();
+
+  // 後掠雙翼
+  ctx.fillStyle = '#0f172a';
+  ctx.strokeStyle = qInfo.color;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(4, 0);
+  ctx.lineTo(-9, -11);
+  ctx.lineTo(-11, -7);
+  ctx.lineTo(-6, 0);
+  ctx.lineTo(-11, 7);
+  ctx.lineTo(-9, 11);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // 流線尖鼻機身
+  const bodyGrad = ctx.createLinearGradient(-9, -5, 13, 5);
+  bodyGrad.addColorStop(0, '#1e293b');
+  bodyGrad.addColorStop(0.6, qInfo.color);
+  bodyGrad.addColorStop(1, '#f8fafc');
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.moveTo(13, 0);
+  ctx.quadraticCurveTo(4, -5.5, -9, -4.5);
+  ctx.lineTo(-10, 0);
+  ctx.lineTo(-9, 4.5);
+  ctx.quadraticCurveTo(4, 5.5, 13, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 0.9;
+  ctx.stroke();
+
+  // 座艙玻璃反光
+  ctx.fillStyle = '#bae6fd';
+  ctx.beginPath();
+  ctx.ellipse(3.5, 0, 4.2, 2.1, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+// 中央 3×3 奇異點 ＋ 沿四塊 KDIGO 板塊尾端底線（全長 9 格）延伸的黑洞事件視界美術
+function drawExtendedBlackHole(size, cell) {
+  const bx = 22.5 * cell, by = 22.5 * cell;
+  const pulse = 0.78 + 0.22 * Math.sin(animAngle * 3.5);
+
+  ctx.save();
+  ctx.translate(bx, by);
+
+  // 利用四重旋轉對稱，為北／東／南／西四塊 KDIGO 板塊底線繪製延伸黑洞視界臂
+  // 本地 k=0（北象限底線）：y = -1.5*cell，從 x = -1.5*cell（中央黑洞）延伸至 x = +7.5*cell（A1 尾端）
+  for (let k = 0; k < 4; k++) {
+    ctx.save();
+    ctx.rotate(k * (Math.PI / 2));
+
+    const yEdge = -1.5 * cell;
+    const xStart = -1.5 * cell;
+    const xEnd = 7.5 * cell;
+    const armLen = xEnd - xStart;
+
+    // 1. 黑洞深淵引力暈染（滲入各板塊 G5 最後一列 d=20）
+    const bleedGrad = ctx.createLinearGradient(0, yEdge, 0, yEdge - cell * 1.25);
+    bleedGrad.addColorStop(0, 'rgba(3, 5, 16, 0.94)');
+    bleedGrad.addColorStop(0.42, 'rgba(88, 28, 135, 0.56)');
+    bleedGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+    ctx.fillStyle = bleedGrad;
+    ctx.fillRect(xStart, yEdge - cell * 1.25, armLen, cell * 1.25);
+
+    // 2. 尾端底線黑洞裂隙深淵帶
+    ctx.fillStyle = '#02040a';
+    ctx.beginPath();
+    ctx.moveTo(xStart, yEdge - cell * 0.42);
+    ctx.lineTo(xEnd - cell * 0.6, yEdge - cell * 0.28);
+    ctx.lineTo(xEnd + cell * 0.14, yEdge);
+    ctx.lineTo(xEnd - cell * 0.6, yEdge + cell * 0.18);
+    ctx.lineTo(xStart, yEdge + cell * 0.32);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. 紫紅吸積發光邊緣與事件視界熱光線
+    const rimGrad = ctx.createLinearGradient(xStart, yEdge, xEnd, yEdge);
+    rimGrad.addColorStop(0, 'rgba(253, 224, 71, 0.95)');
+    rimGrad.addColorStop(0.32, 'rgba(249, 115, 22, 0.92)');
+    rimGrad.addColorStop(0.75, 'rgba(168, 85, 247, 0.85)');
+    rimGrad.addColorStop(1, 'rgba(192, 132, 252, 0.45)');
+    ctx.save();
+    ctx.shadowColor = '#a855f7';
+    ctx.shadowBlur = Math.max(5, cell * 0.45);
+    ctx.strokeStyle = rimGrad;
+    ctx.lineWidth = Math.max(1.5, cell * 0.14);
+    ctx.beginPath();
+    ctx.moveTo(xStart, yEdge - cell * 0.34);
+    ctx.quadraticCurveTo(xStart + armLen * 0.5, yEdge - cell * (0.28 + 0.08 * Math.sin(animAngle * 3 + k)), xEnd + cell * 0.08, yEdge);
+    ctx.stroke();
+
+    ctx.strokeStyle = `rgba(251, 146, 60, ${0.55 * pulse})`;
+    ctx.lineWidth = Math.max(1.1, cell * 0.09);
+    ctx.beginPath();
+    ctx.moveTo(xStart, yEdge + cell * 0.2);
+    ctx.lineTo(xEnd, yEdge);
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. 動態向中央黑洞吸入的電漿流光粒子
+    for (let p = 0; p < 4; p++) {
+      const t = ((animAngle * 0.55 + p * 0.25 + k * 0.13) % 1);
+      const px = xEnd - t * armLen;
+      const py = yEdge - cell * 0.12 * Math.sin(t * Math.PI * 3 + animAngle * 4);
+      const seg = cell * (0.45 + 0.35 * t);
+      ctx.strokeStyle = p % 2 === 0 ? `rgba(253, 224, 71, ${0.35 + 0.55 * t})` : `rgba(192, 132, 252, ${0.35 + 0.55 * t})`;
+      ctx.lineWidth = Math.max(1.2, cell * 0.11);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(Math.min(xEnd, px + seg), py);
+      ctx.stroke();
+    }
+
+    // 5. A1 尾端收束星雲微光點
+    const tipGrad = ctx.createRadialGradient(xEnd, yEdge, 0, xEnd, yEdge, cell * 0.55);
+    tipGrad.addColorStop(0, 'rgba(216, 180, 254, 0.85)');
+    tipGrad.addColorStop(0.5, 'rgba(126, 34, 206, 0.45)');
+    tipGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+    ctx.fillStyle = tipGrad;
+    ctx.beginPath();
+    ctx.arc(xEnd, yEdge, cell * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // 6. 中央 3×3 旋轉黑洞奇異點
+  const br = cell * 2.15;
+  ctx.rotate(animAngle);
+  const grad = ctx.createRadialGradient(0, 0, br * 0.22, 0, 0, br * 1.25);
+  grad.addColorStop(0, '#000000');
+  grad.addColorStop(0.48, '#3b0764');
+  grad.addColorStop(0.74, '#dc2626');
+  grad.addColorStop(0.9, 'rgba(251, 146, 60, 0.42)');
+  grad.addColorStop(1, 'transparent');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, br * 1.25, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(251, 146, 60, 0.92)';
+  ctx.lineWidth = Math.max(1.8, cell * 0.14);
+  ctx.beginPath(); ctx.arc(0, 0, br * 0.72, 0, Math.PI * 1.35); ctx.stroke();
+  ctx.strokeStyle = 'rgba(192, 132, 252, 0.88)';
+  ctx.lineWidth = Math.max(1.4, cell * 0.11);
+  ctx.beginPath(); ctx.arc(0, 0, br * 0.86, Math.PI * 0.9, Math.PI * 2.1); ctx.stroke();
+
+  ctx.fillStyle = '#02040a';
+  ctx.beginPath(); ctx.arc(0, 0, br * 0.52, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = `rgba(254, 240, 138, ${0.72 * pulse})`;
+  ctx.lineWidth = Math.max(1, cell * 0.08);
+  ctx.beginPath(); ctx.arc(0, 0, br * 0.54, 0, Math.PI * 2); ctx.stroke();
+
+  ctx.restore();
+}
+
+// 繪製指向綠區的小箭頭
+function drawArrow(cx, cy, dx, dy, len, color) {
+  const ang = Math.atan2(dy, dx);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(ang);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = Math.max(1.3, len * 0.2);
+  ctx.beginPath();
+  ctx.moveTo(-len * 0.45, 0);
+  ctx.lineTo(len * 0.35, 0);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(len * 0.55, 0);
+  ctx.lineTo(len * 0.1, -len * 0.34);
+  ctx.lineTo(len * 0.1, len * 0.34);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function getLocalGreenDir(dirType) {
+  if (dirType === 'g')  return { dd: -1, da: 0 };
+  if (dirType === 'a')  return { dd: 0,  da: -1 };
+  return { dd: -1, da: -1 };
+}
+
+function drawBoard() {
+  resizeCanvas();
+  const { w, h, size, cell } = boardMetrics;
+  ctx.clearRect(0, 0, w, h);
+
+  // 背景星點
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.25)';
+  for (let i = 0; i < 42; i++) {
+    const sx = ((i * 197.3) % 1) * w;
+    const sy = ((i * 313.7) % 1) * h;
+    ctx.fillRect(sx, sy, 1.5, 1.5);
+  }
+
+  if (S.viewMode === 'pano') {
+    drawPanorama(size, cell);
+  } else {
+    drawZoomView(S.viewMode, w, h);
+  }
+  drawExplosions();
+  positionHudLayer();
+}
+
+function drawPanorama(size, cell) {
+  const ox = (boardMetrics.w - size) / 2;
+  const oy = (boardMetrics.h - size) / 2;
+  ctx.save();
+  ctx.translate(ox, oy);
+
+  // 繪製四個 21×9 水平翻轉 KDIGO 色塊象限（無綠色角標註）
+  QUADS.forEach(q => {
+    for (let d = 0; d <= 20; d++) {
+      for (let a = 0; a <= 8; a++) {
+        const { gx, gy } = toGrid(q.q, d, a);
+        ctx.fillStyle = getCellRiskColor(d, a);
+        ctx.globalAlpha = 0.82;
+        ctx.fillRect(gx * cell + 0.3, gy * cell + 0.3, cell - 0.6, cell - 0.6);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // 粗線標示 G/A 分期切點與 G4–G5 限水紅虛線 (d=15)
+    ctx.strokeStyle = 'rgba(2, 6, 23, 0.48)';
+    ctx.lineWidth = 0.9;
+    [3, 9, 12, 15, 18].forEach(dCut => {
+      const pA = toGrid(q.q, dCut, 0), pB = toGrid(q.q, dCut, 8);
+      if (q.q === 0) {
+        ctx.beginPath(); ctx.moveTo(pB.gx * cell, pA.gy * cell); ctx.lineTo((pA.gx + 1) * cell, pA.gy * cell); ctx.stroke();
+      } else if (q.q === 1) {
+        ctx.beginPath(); ctx.moveTo((pA.gx + 1) * cell, pB.gy * cell); ctx.lineTo((pA.gx + 1) * cell, (pA.gy + 1) * cell); ctx.stroke();
+      } else if (q.q === 2) {
+        ctx.beginPath(); ctx.moveTo(pA.gx * cell, (pA.gy + 1) * cell); ctx.lineTo((pB.gx + 1) * cell, (pA.gy + 1) * cell); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(pA.gx * cell, pA.gy * cell); ctx.lineTo(pA.gx * cell, (pB.gy + 1) * cell); ctx.stroke();
+      }
+    });
+  });
+
+  // 象限外框
+  ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)'; ctx.lineWidth = 1.4;
+  QUADS.forEach(q => {
+    const p0 = toGrid(q.q, 0, 0), p1 = toGrid(q.q, 20, 8);
+    ctx.strokeRect(
+      Math.min(p0.gx, p1.gx) * cell, Math.min(p0.gy, p1.gy) * cell,
+      (Math.abs(p1.gx - p0.gx) + 1) * cell, (Math.abs(p1.gy - p0.gy) + 1) * cell
+    );
+  });
+
+  // 中央 3×3 旋轉黑洞 ＋ 沿四塊 KDIGO 板塊底線延伸的完整黑洞視界美術
+  drawExtendedBlackHole(size, cell);
+
+  // 多格向量方塊（箭頭恆指向各象限 G1·A1 綠區）
+  S.vectors.forEach(v => {
+    const def = getCardDef(v.cardId);
+    const { dd, da } = getLocalGreenDir(def.dir);
+    const refA = toGrid(v.q, 10, 4), refB = toGrid(v.q, 10 + dd, 4 + da);
+    const dx = refB.gx - refA.gx, dy = refB.gy - refA.gy;
+
+    v.cells.forEach(c => {
+      const { gx, gy } = toGrid(v.q, c.d, c.a);
+      ctx.fillStyle = v.active ? def.color : 'rgba(15, 23, 42, 0.82)';
+      ctx.globalAlpha = v.active ? 0.92 : 0.72;
+      ctx.fillRect(gx * cell + 1, gy * cell + 1, cell - 2, cell - 2);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = v.active ? '#ffffff' : '#64748b';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(gx * cell + 1, gy * cell + 1, cell - 2, cell - 2);
+      drawArrow((gx + 0.5) * cell, (gy + 0.5) * cell, dx, dy, cell * 0.78, v.active ? '#ffffff' : '#94a3b8');
+    });
+  });
+
+  // 副作用地雷
+  S.mines.forEach(m => {
+    const { gx, gy } = toGrid(m.q, m.d, m.a);
+    const cx = (gx + 0.5) * cell, cy = (gy + 0.5) * cell;
+    ctx.save();
+    ctx.fillStyle = '#be123c';
+    ctx.strokeStyle = '#fda4af';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, cell * 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = `900 ${Math.max(7, cell * 0.58)}px sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('!', cx, cy + 0.5);
+    ctx.restore();
+  });
+
+  // 佈署幽靈預覽 ＋ 跨區最深格地雷雙預覽
+  drawGhostPreviewPano(cell);
+
+  // 4 艘星艦繪製
+  QUADS.forEach(q => {
+    const sh = S.ships[q.id];
+    const head = toGrid(q.q, sh.d, sh.a);
+    const tail = toGrid(q.q, Math.max(0, sh.d - 1), sh.a);
+    const hx = (head.gx + 0.5) * cell, hy = (head.gy + 0.5) * cell;
+    const tx = (tail.gx + 0.5) * cell, ty = (tail.gy + 0.5) * cell;
+    const cx = (hx + tx) / 2, cy = (hy + ty) / 2;
+    const ang = Math.atan2(hy - ty, hx - tx) || (q.q === 0 ? Math.PI/2 : q.q === 1 ? Math.PI : q.q === 2 ? -Math.PI/2 : 0);
+    drawSciFiShip(cx, cy, ang, sh, q, cell, S.activeIdx === q.q);
+  });
+
+  // 四象限角落標籤
+  ctx.font = '800 10px sans-serif';
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
+  ctx.textAlign = 'left'; ctx.fillText(`北・${pName('N')} (DM)`, 21 * cell, 11);
+  ctx.textAlign = 'right'; ctx.fillText(`東・${pName('E')} (HTN)`, 44.5 * cell, 20.4 * cell);
+  ctx.textAlign = 'right'; ctx.fillText(`南・${pName('S')} (DM)`, 23.8 * cell, 44.5 * cell);
+  ctx.textAlign = 'left'; ctx.fillText(`西・${pName('W')} (HTN)`, 4, 14.3 * cell);
+
+  ctx.restore();
+}
+
+function drawGhostPreviewPano(cell) {
+  if ((S.mode !== 'self' && S.mode !== 'consult') || !hoverCell) return;
+  const p = getActivePlayer();
+  const cObj = p.hand.find(c => c.uid === S.selCardUid);
+  if (!cObj) return;
+  const def = getCardDef(cObj.id);
+  const isConsult = (S.mode === 'consult');
+  const check = validatePlacement(def, hoverCell.q, hoverCell.d, hoverCell.a, S.rot, isConsult);
+  const qMatch = isConsult ? (hoverCell.q !== p.q) : (hoverCell.q === p.q);
+  const ok = check.ok && qMatch;
+
+  check.cells.forEach(c => {
+    if (c.d < 0 || c.d > 20 || c.a < 0 || c.a > 8) return;
+    const { gx, gy } = toGrid(hoverCell.q, c.d, c.a);
+    ctx.fillStyle = ok ? 'rgba(56, 189, 248, 0.55)' : 'rgba(244, 63, 94, 0.55)';
+    ctx.strokeStyle = ok ? '#fde047' : '#fda4af';
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(gx * cell + 1, gy * cell + 1, cell - 2, cell - 2);
+    ctx.strokeRect(gx * cell + 1, gy * cell + 1, cell - 2, cell - 2);
+  });
+
+  // 跨區會診：標記最深格準星，並於自己象限同步預覽地雷落點
+  if (ok && isConsult && check.deepest) {
+    const dp = toGrid(hoverCell.q, check.deepest.d, check.deepest.a);
+    ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2;
+    ctx.strokeRect(dp.gx * cell, dp.gy * cell, cell, cell);
+
+    const myShip = S.ships[p.qid];
+    const md = check.deepest.d < myShip.d ? Math.min(20, myShip.d + 1) : check.deepest.d;
+    const ma = check.deepest.d < myShip.d ? myShip.a : check.deepest.a;
+    const mp = toGrid(p.q, md, ma);
+    ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc((mp.gx + 0.5) * cell, (mp.gy + 0.5) * cell, cell * 0.55, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+}
+
+function drawZoomView(qIdx, w, h) {
+  const q = QUADS[qIdx];
+  const padL = 64, padT = 36, padR = 16, padB = 34;
+  const gridW = w - padL - padR;
+  const gridH = h - padT - padB;
+  const cw = gridW / 9;
+  const ch = gridH / 21;
+  boardMetrics = { ...boardMetrics, padL, padT, padR, padB, cw, ch, gridW, gridH };
+
+  // 頂部 A 軸標題（水平翻轉：左至右為 A3 -> A2 -> A1）
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '800 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('← 靠黑洞 A3 (≥300)', padL + cw * 1.5, 16);
+  ctx.fillText('A2 (30–299)', padL + cw * 4.5, 16);
+  ctx.fillText('A1 (<30) 綠區側 →', padL + cw * 7.5, 16);
+  ctx.font = '700 9px monospace';
+  ctx.fillStyle = '#94a3b8';
+  for (let col = 0; col < 9; col++) {
+    const a = 8 - col;
+    ctx.fillText(aToUacrLabel(a), padL + (col + 0.5) * cw, 29);
+  }
+
+  // 21×9 格位與左側 eGFR 刻度
+  for (let d = 0; d <= 20; d++) {
+    for (let col = 0; col < 9; col++) {
+      const a = 8 - col;
+      const x = padL + col * cw, y = padT + d * ch;
+      ctx.fillStyle = getCellRiskColor(d, a);
+      ctx.globalAlpha = 0.82;
+      ctx.fillRect(x + 0.6, y + 0.6, cw - 1.2, ch - 1.2);
+      ctx.globalAlpha = 1;
+    }
+    // 左側每 5 eGFR 刻度
+    const gCode = d <= 2 ? 'G1' : d <= 8 ? 'G2' : d <= 11 ? 'G3a' : d <= 14 ? 'G3b' : d <= 17 ? 'G4' : 'G5';
+    ctx.fillStyle = d >= 15 ? '#fca5a5' : '#cbd5e1';
+    ctx.font = '700 9.5px monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${gCode} ${dToEgfrRange(d)}`, padL - 6, padT + (d + 0.5) * ch);
+  }
+
+  // G4–G5 限水警示紅虛線（d=15，eGFR 30）
+  const y30 = padT + 15 * ch;
+  ctx.save();
+  ctx.strokeStyle = '#fef08a';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(padL, y30); ctx.lineTo(padL + gridW, y30); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(220, 38, 38, 0.9)';
+  ctx.fillRect(padL + gridW - 142, y30 - 14, 138, 14);
+  ctx.fillStyle = '#fef08a'; ctx.font = '800 9.5px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('🚫 eGFR 30 · G4–G5 限水線', padL + gridW - 73, y30 - 7);
+  ctx.restore();
+
+  // 底部黑洞視界帶（深淵滲入 G5 底線＋動態吸積裂隙）
+  const edgeY = padT + gridH;
+  const bleedZoom = ctx.createLinearGradient(0, edgeY, 0, edgeY - ch * 1.15);
+  bleedZoom.addColorStop(0, 'rgba(3, 5, 16, 0.92)');
+  bleedZoom.addColorStop(0.45, 'rgba(88, 28, 135, 0.45)');
+  bleedZoom.addColorStop(1, 'rgba(88, 28, 135, 0)');
+  ctx.fillStyle = bleedZoom;
+  ctx.fillRect(padL, edgeY - ch * 1.15, gridW, ch * 1.15);
+
+  const bhH = Math.max(22, padB - 4);
+  const grad = ctx.createLinearGradient(padL, edgeY, padL + gridW, edgeY);
+  grad.addColorStop(0, '#dc2626');
+  grad.addColorStop(0.28, '#581c87');
+  grad.addColorStop(0.55, '#02040a');
+  grad.addColorStop(0.82, '#581c87');
+  grad.addColorStop(1, '#7e22ce');
+  ctx.fillStyle = grad;
+  ctx.fillRect(padL, edgeY, gridW, bhH);
+
+  ctx.save();
+  ctx.strokeStyle = '#fb923c';
+  ctx.lineWidth = 2.2;
+  ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(padL, edgeY);
+  for (let i = 1; i <= 18; i++) {
+    const wx = padL + (gridW * i) / 18;
+    const wy = edgeY + Math.sin(animAngle * 4 + i * 0.8) * 2.2;
+    ctx.lineTo(wx, wy);
+  }
+  ctx.stroke();
+  for (let p = 0; p < 5; p++) {
+    const t = ((animAngle * 0.5 + p * 0.2) % 1);
+    const px = padL + gridW * (1 - t);
+    ctx.strokeStyle = `rgba(253, 224, 71, ${0.35 + 0.55 * t})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(px, edgeY + bhH * 0.25);
+    ctx.lineTo(Math.min(padL + gridW, px + 26), edgeY + bhH * 0.25);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.fillStyle = '#fef08a'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🌀 洗腎黑洞事件視界（底線全區皆為黑洞範圍 · eGFR ≤ 0 墜入失敗）', padL + gridW / 2, edgeY + bhH * 0.62);
+
+  // 本象限多格向量（水平翻轉後 a 減少代表往右，故 dx = -da）
+  S.vectors.filter(v => v.q === qIdx).forEach(v => {
+    const def = getCardDef(v.cardId);
+    const { dd, da } = getLocalGreenDir(def.dir);
+    v.cells.forEach((c, idx) => {
+      const col = 8 - c.a;
+      const x = padL + col * cw, y = padT + c.d * ch;
+      ctx.fillStyle = v.active ? def.color : 'rgba(15, 23, 42, 0.85)';
+      ctx.globalAlpha = v.active ? 0.92 : 0.72;
+      ctx.fillRect(x + 2, y + 2, cw - 4, ch - 4);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = v.active ? '#fff' : '#64748b';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(x + 2, y + 2, cw - 4, ch - 4);
+      drawArrow(x + cw * 0.5, y + ch * 0.5, -da, dd, Math.min(cw, ch) * 0.65, v.active ? '#fff' : '#94a3b8');
+      if (idx === 0) {
+        ctx.fillStyle = '#fff';
+        ctx.font = '800 8.5px sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillText(`${def.name.slice(0, 4)}[${v.cells.length}/${v.origCount}]`, x + 3, y + 2);
+      }
+    });
+  });
+
+  // 本象限副作用地雷
+  S.mines.filter(m => m.q === qIdx).forEach(m => {
+    const col = 8 - m.a;
+    const cx = padL + (col + 0.5) * cw, cy = padT + (m.d + 0.5) * ch;
+    ctx.fillStyle = '#be123c';
+    ctx.strokeStyle = '#fda4af';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(cx, cy, Math.min(cw, ch) * 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('💣', cx, cy + 1);
+  });
+
+  // 放大鏡幽靈預覽
+  if ((S.mode === 'self' || S.mode === 'consult') && hoverCell && hoverCell.q === qIdx) {
+    const p = getActivePlayer();
+    const cObj = p.hand.find(c => c.uid === S.selCardUid);
+    if (cObj) {
+      const def = getCardDef(cObj.id);
+      const isConsult = (S.mode === 'consult');
+      const check = validatePlacement(def, qIdx, hoverCell.d, hoverCell.a, S.rot, isConsult);
+      const qMatch = isConsult ? (qIdx !== p.q) : (qIdx === p.q);
+      const ok = check.ok && qMatch;
+      check.cells.forEach(c => {
+        if (c.d < 0 || c.d > 20 || c.a < 0 || c.a > 8) return;
+        const col = 8 - c.a;
+        const x = padL + col * cw, y = padT + c.d * ch;
+        ctx.fillStyle = ok ? 'rgba(56, 189, 248, 0.55)' : 'rgba(244, 63, 94, 0.55)';
+        ctx.strokeStyle = ok ? '#fde047' : '#fda4af';
+        ctx.lineWidth = 2;
+        ctx.fillRect(x + 2, y + 2, cw - 4, ch - 4);
+        ctx.strokeRect(x + 2, y + 2, cw - 4, ch - 4);
+      });
+      if (ok && isConsult && check.deepest) {
+        const col = 8 - check.deepest.a;
+        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.5;
+        ctx.strokeRect(padL + col * cw + 1, padT + check.deepest.d * ch + 1, cw - 2, ch - 2);
+      }
+    }
+  }
+
+  // 本象限星艦
+  const sh = S.ships[q.id];
+  const col = 8 - sh.a;
+  const cx = padL + (col + 0.5) * cw;
+  const cy = padT + (sh.d + 0.05) * ch;
+  drawSciFiShip(cx, cy, Math.PI / 2, sh, q, Math.min(cw, ch) * 1.1, S.activeIdx === qIdx);
+}
+
+function drawExplosions() {
+  for (let i = explosions.length - 1; i >= 0; i--) {
+    const ex = explosions[i];
+    ex.t += 0.04;
+    if (ex.t >= 1) { explosions.splice(i, 1); continue; }
+    const pos = cellToScreenPx(ex.q, ex.d, ex.a);
+    if (!pos) continue;
+    ctx.save();
+    ctx.strokeStyle = ex.color || '#fb923c';
+    ctx.globalAlpha = 1 - ex.t;
+    ctx.lineWidth = 3 * (1 - ex.t) + 1;
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, 6 + ex.t * 26, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function cellToScreenPx(q, d, a) {
+  if (S.viewMode === 'pano') {
+    const { size, cell, w, h } = boardMetrics;
+    const ox = (w - size) / 2, oy = (h - size) / 2;
+    const { gx, gy } = toGrid(q, d, a);
+    return { x: ox + (gx + 0.5) * cell, y: oy + (gy + 0.5) * cell };
+  }
+  if (S.viewMode === q) {
+    const { padL, padT, cw, ch } = boardMetrics;
+    return { x: padL + (8 - a + 0.5) * cw, y: padT + (d + 0.5) * ch };
+  }
+  return null;
+}
+
+function spawnDelta(q, d, a, text, color) {
+  const pos = cellToScreenPx(q, d, a);
+  if (!pos) return;
+  const el = document.createElement('div');
+  el.className = 'delta-pop mono';
+  el.style.left = pos.x + 'px';
+  el.style.top = pos.y + 'px';
+  el.style.color = color || '#fde047';
+  el.textContent = text;
+  document.getElementById('delta-layer').appendChild(el);
+  setTimeout(() => el.remove(), 1700);
+}
+
+// ============================================================================
+// 9. 浮動 HUD 與滑鼠／觸控事件
+// ============================================================================
+function positionHudLayer() {
+  const layer = document.getElementById('hud-layer');
+  const passThrough = !!S.mode;
+  const visibleQuads = S.viewMode === 'pano' ? QUADS : [QUADS[S.viewMode]];
+
+  // 確保對應數量的 DOM 節點
+  layer.innerHTML = visibleQuads.map(q => {
+    const sh = S.ships[q.id];
+    const st = getStageInfo(sh);
+    const isSel = (S.activeIdx === q.q);
+    const isHighA = sh.uacr >= 30;
+    const pos = cellToScreenPx(q.q, sh.d, sh.a);
+    if (!pos) return '';
+
+    // 計算不遮蓋船體與邊界的偏移座標
+    let lx = pos.x, ly = pos.y;
+    if (S.viewMode === 'pano') {
+      if (q.q === 0) { lx += 76; ly -= 6; }
+      if (q.q === 1) { lx -= 4;  ly += 44; }
+      if (q.q === 2) { lx -= 76; ly += 6; }
+      if (q.q === 3) { lx += 4;  ly -= 44; }
+    } else {
+      lx = Math.min(boardMetrics.w - 72, Math.max(72, pos.x + (sh.a > 4 ? 80 : -80)));
+      ly = Math.max(46, pos.y - 10);
+    }
+    lx = Math.min(boardMetrics.w - 64, Math.max(64, lx));
+    ly = Math.min(boardMetrics.h - 32, Math.max(32, ly));
+
+    const shields = (sh.statin ? '🛡️' : '') + (sh.antiplt ? '🟣' : '');
+    return `<div class="ship-hud ${isSel ? 'selected' : ''} ${passThrough ? 'pass-through' : ''}"
+      style="left:${lx}px;top:${ly}px;border-color:${q.color}"
+      onclick="selectShipPanel(${q.q}, event)">
+      <div class="hud-name">
+        <span>${isSel ? '🎯 ' : ''}${escapeHtml(pName(q.id))}</span>
+        <span>${shields}</span>
+      </div>
+      <div>
+        <span class="hud-stage" style="background:${st.risk.bg};border:1px solid ${st.risk.bd};color:${st.risk.fg}">${st.text}</span>
+      </div>
+      <div class="hud-vals mono">
+        <span>G:${sh.egfr}</span>
+        <span>A:${sh.uacr}</span>
+        <span class="adie-pill ${isHighA ? 'adie-20' : 'adie-12'}">${isHighA ? 'd20×10!' : 'd12'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getPointerCell(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  if (S.viewMode === 'pano') {
+    const { size, cell, w, h } = boardMetrics;
+    const ox = (w - size) / 2, oy = (h - size) / 2;
+    const gx = Math.floor((x - ox) / cell);
+    const gy = Math.floor((y - oy) / cell);
+    return fromGrid(gx, gy);
+  } else {
+    const { padL, padT, cw, ch } = boardMetrics;
+    const col = Math.floor((x - padL) / cw);
+    const row = Math.floor((y - padT) / ch);
+    if (col < 0 || col > 8 || row < 0 || row > 20) return null;
+    return { q: S.viewMode, d: row, a: 8 - col };
+  }
+}
+
+function findShipAtPointer(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left, y = e.clientY - rect.top;
+  const list = S.viewMode === 'pano' ? QUADS : [QUADS[S.viewMode]];
+  for (const q of list) {
+    const sh = S.ships[q.id];
+    const pos = cellToScreenPx(q.q, sh.d, sh.a);
+    if (!pos) continue;
+    if (Math.hypot(x - pos.x, y - pos.y) <= (S.viewMode === 'pano' ? 18 : 26)) return q.q;
+  }
+  return null;
+}
+
+canvas.addEventListener('mousemove', e => {
+  hoverShip = !S.mode ? findShipAtPointer(e) : null;
+  hoverCell = getPointerCell(e);
+  updateHoverInfo(hoverCell);
+});
+canvas.addEventListener('mouseleave', () => {
+  hoverCell = null; hoverShip = null;
+  updateHoverInfo(null);
+});
+canvas.addEventListener('contextmenu', e => {
+  if (S.mode === 'self' || S.mode === 'consult') {
+    e.preventDefault();
+    rotateActiveShape();
+  }
+});
+canvas.addEventListener('click', e => {
+  if (S.mode) {
+    handleCellClick(getPointerCell(e));
+    return;
+  }
+  const hitShip = findShipAtPointer(e);
+  if (hitShip !== null) {
+    selectShipPanel(hitShip);
+    return;
+  }
+  handleCellClick(getPointerCell(e));
+});
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if ((e.key === 'r' || e.key === 'R') && (S.mode === 'self' || S.mode === 'consult')) {
+    rotateActiveShape();
+  } else if (e.key === 'Escape' && S.mode) {
+    cancelActiveMode();
+  }
+});
+
+function updateHoverInfo(info) {
+  const el = document.getElementById('hover-info');
+  const gs = document.getElementById('ghost-status');
+  if (!S.mode && hoverShip !== null) {
+    const q = QUADS[hoverShip];
+    el.textContent = `🎯 點擊圈選【${pName(q.id)}】星艦並於右側展開指揮與手牌操作面板`;
+    return;
+  }
+  if (!info) {
+    el.textContent = S.viewMode === 'pano'
+      ? '🌀 中央 3×3 黑洞與延伸底線視界；點擊飛船於右側操作、點擊空象限局部放大'
+      : '移動滑鼠至 21×9 格位檢視刻度；點擊飛船於右側切換指揮面板';
+    if (gs) gs.textContent = '';
+    return;
+  }
+  const q = QUADS[info.q];
+  const vec = S.vectors.find(v => v.q === info.q && v.cells.some(c => c.d === info.d && c.a === info.a));
+  const mine = S.mines.find(m => m.q === info.q && m.d === info.d && m.a === info.a);
+  let extra = '';
+  if (vec) extra = ` ｜ 向量：${getCardDef(vec.cardId).name} [${vec.cells.length}/${vec.origCount}格·${vec.active ? '啟用' : '冷卻'}]`;
+  if (mine) extra += ` ｜ 💣 ${mine.name}`;
+  el.textContent = `📍 ${q.dir}象限(${pName(q.id)})｜eGFR ${dToEgfrRange(info.d)}｜UACR ${aToUacrLabel(info.a)}${extra}`;
+
+  if ((S.mode === 'self' || S.mode === 'consult') && gs) {
+    const p = getActivePlayer();
+    const cObj = p.hand.find(c => c.uid === S.selCardUid);
+    if (cObj) {
+      const isConsult = S.mode === 'consult';
+      const check = validatePlacement(getCardDef(cObj.id), info.q, info.d, info.a, S.rot, isConsult);
+      const qOk = isConsult ? (info.q !== p.q) : (info.q === p.q);
+      gs.textContent = (check.ok && qOk) ? '✅ 可佈署（右鍵/R旋轉）' : `❌ ${!qOk ? (isConsult ? '請點隊友象限' : '請點自己象限') : check.reason}`;
+      gs.style.color = (check.ok && qOk) ? '#4ade80' : '#fca5a5';
+    }
+  }
+}
+
+// ============================================================================
+// 10. UI 渲染（右側飛船面板、5-4-3-2-1 磚牆、雙骰與蟲洞）
+// ============================================================================
+function renderMiniPoly(shape, color) {
+  if (!shape) return '<span style="font-size:11px;opacity:0.75">🛡️</span>';
+  const maxR = Math.max(...shape.map(p => p[0]));
+  const maxC = Math.max(...shape.map(p => p[1]));
+  const set = new Set(shape.map(([r, c]) => `${r},${c}`));
+  let html = `<div class="mini-poly" style="grid-template-columns:repeat(${maxC + 1}, 7px)">`;
+  for (let r = 0; r <= maxR; r++) {
+    for (let c = 0; c <= maxC; c++) {
+      html += `<div class="mini-cell" style="background:${set.has(`${r},${c}`) ? color : 'transparent'}"></div>`;
+    }
+  }
+  return html + '</div>';
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+function renderAll() {
+  // 頂部計數
+  document.getElementById('round-badge').textContent = `第 ${S.round} / ${S.maxRounds} 回合`;
+  document.getElementById('deck-badge').textContent = `牌庫 ${S.deck.length}`;
+  const mBadge = document.getElementById('mine-badge');
+  mBadge.textContent = `地雷 ${S.mines.length}/4`;
+  mBadge.style.color = S.mines.length >= 4 ? '#fda4af' : '#cbd5e1';
+  document.getElementById('btn-start-egfr').textContent = `🛫 開局 eGFR: ${startEgfrOptions[startEgfrOptIdx]}`;
+
+  // 視角切換鈕
+  const vBtns = document.getElementById('view-btns');
+  vBtns.innerHTML = `<button class="view-tab ${S.viewMode==='pano'?'active':''}" onclick="setViewMode('pano')">🌌 45×45 全景</button>` +
+    QUADS.map(q => `<button class="view-tab ${S.viewMode===q.q?'active':''}" onclick="setViewMode(${q.q})" style="border-color:${S.viewMode===q.q?'#7dd3fc':q.color}">${q.dir}・${escapeHtml(pName(q.id))}</button>`).join('');
+
+  // 旋轉鈕與模式標籤
+  const rotBtn = document.getElementById('btn-rotate');
+  rotBtn.classList.toggle('hidden', !(S.mode === 'self' || S.mode === 'consult'));
+  const mTag = document.getElementById('mode-tag');
+  const btnCancel = document.getElementById('btn-cancel-mode');
+  const mMap = {
+    self: '📍 點擊版圖自區佈署 (1 AP)',
+    consult: '🤝 點擊隊友版圖會診 (2 AP · 最深格埋雷)',
+    toggleVec: '🔧 點擊剩餘向量重啟/停藥 (1 AP)',
+    disarmAny: '🧹 點擊任意地雷拆除 (1 AP)',
+    disarmDeh: '💧 點擊脫水地雷拆除 (1 AP)',
+    l1FreeDisarm: '🌟 L1免費拆雷 (0 AP)'
+  };
+  if (S.mode && mMap[S.mode]) {
+    mTag.textContent = mMap[S.mode]; mTag.classList.remove('hidden');
+    btnCancel.classList.remove('hidden');
+  } else {
+    mTag.classList.add('hidden');
+    btnCancel.classList.add('hidden');
+  }
+
+  // 右側分頁切換
+  ['pyr', 'evt', 'log'].forEach(t => {
+    document.getElementById('rtab-' + t).classList.toggle('active', S.rightTab === t);
+    document.getElementById('rpane-' + t).classList.toggle('hidden', S.rightTab !== t);
+  });
+
+  // 版圖右側飛船指揮展開面板
+  const ap = getActivePlayer(), aQ = QUADS[ap.q], aShip = S.ships[ap.qid], aSt = getStageInfo(aShip);
+  const gMax = getGMaxRange(ap.hydroCount), hMax = getHydroMax(ap.qid);
+  const cmdPanel = document.getElementById('ship-command-panel');
+  const cmdBody = document.getElementById('ship-command-body');
+  const topBar = document.getElementById('drawer-top-bar');
+  const toggleBtn = document.getElementById('btn-toggle-dock');
+
+  cmdPanel.style.borderColor = aQ.color;
+  cmdBody.classList.toggle('hidden', !S.dockOpen);
+  topBar.classList.toggle('expanded', S.dockOpen);
+  toggleBtn.textContent = S.dockOpen ? '▲ 收合' : `▼ 展開操作 (${ap.hand.length}張)`;
+  toggleBtn.className = S.dockOpen ? '' : 'btn-primary';
+
+  // 標頭資訊與即時改名
+  const headInfo = document.getElementById('drawer-header-info');
+  if (editingNameIdx === ap.idx) {
+    headInfo.innerHTML = `<span style="color:${aQ.color};font-weight:900">🎯</span>
+      <input id="inline-name-input" class="inline-input" value="${escapeHtml(ap.name)}" maxlength="12"
+        onkeydown="if(event.key==='Enter') saveInlineName()" onblur="saveInlineName()" />`;
+    setTimeout(() => { const inp = document.getElementById('inline-name-input'); if (inp) inp.focus(); }, 10);
+  } else {
+    headInfo.innerHTML = `<strong style="color:${aQ.color};font-size:13px">🎯 ${escapeHtml(ap.name)}</strong>
+      <button style="padding:1px 5px;font-size:10px" onclick="startInlineName(${ap.idx})" title="編輯名稱">✏️</button>
+      <span class="badge mono" style="color:#fde047">AP ${ap.ap}/${ap.maxAp}</span>
+      <span class="hud-stage" style="background:${aSt.risk.bg};border:1px solid ${aSt.risk.bd};color:${aSt.risk.fg}">${aSt.text} · G:${aShip.egfr} A:${aShip.uacr}</span>`;
+  }
+
+  // 四艦快速切換膠囊
+  document.getElementById('drawer-ship-tabs').innerHTML = S.players.map((p, i) =>
+    `<button class="drawer-ship-pill ${i===S.activeIdx?'active':''} ${p.done?'done':''}" onclick="selectShipPanel(${i})">
+      <span style="width:7px;height:7px;border-radius:50%;background:${QUADS[i].color}"></span>
+      ${QUADS[i].dir}${p.done?'✓':''}
+    </button>`
+  ).join('');
+
+  // 1–12 喝水縮圈刻度條
+  document.getElementById('hydro-status-lbl').textContent = ap.hydroCount === 0
+    ? '未補水(強制-12!)' : `已棄 ${ap.hydroCount}/${hMax} 張 → G骰 1–${gMax}`;
+  document.getElementById('hydro-g4-warn').classList.toggle('hidden', hMax !== 2);
+  let scaleHtml = '';
+  for (let n = 1; n <= 12; n++) {
+    const cls = ap.hydroCount === 0 ? (n === 12 ? 'dehyd' : '') : (n > gMax ? 'masked' : '');
+    scaleHtml += `<div class="scale-cell ${cls}">${n}</div>`;
+  }
+  document.getElementById('scale-12').innerHTML = scaleHtml;
+
+  // 選中手牌的操作列
+  const actBar = document.getElementById('card-action-bar');
+  const selObj = ap.hand.find(c => c.uid === S.selCardUid);
+  if (selObj) {
+    const def = getCardDef(selObj.id);
+    actBar.classList.remove('hidden');
+    document.getElementById('sel-card-desc').innerHTML = `<strong style="color:${def.color}">${def.name}</strong>：${def.desc}`;
+    let btns = `<button class="btn-primary" style="padding:4px 8px;font-size:11px" onclick="doHydrateWithSelected()">💧 棄牌喝水 (0AP)</button>`;
+    if (def.shape) {
+      btns += `<button class="btn-emerald" style="padding:4px 8px;font-size:11px" onclick="setMode('self')">📍 自區佈署 (1AP)</button>`;
+      btns += `<button class="btn-purple" style="padding:4px 8px;font-size:11px" onclick="setMode('consult')">🤝 跨區會診 (2AP)</button>`;
+    } else if (def.cat === 'shield') {
+      btns += `<button class="btn-emerald" style="padding:4px 8px;font-size:11px" onclick="doEquipShield('${ap.qid}')">🛡️ 裝備本艦 (1AP)</button>`;
+      const mates = S.players.filter(x => x.idx !== ap.idx);
+      btns += mates.map(m => `<button style="padding:3px 6px;font-size:10px" onclick="doEquipShield('${m.qid}')">🛡️給${QUADS[m.q].dir}(2AP)</button>`).join('');
+    } else if (def.cat === 'support') {
+      btns += `<button class="btn-emerald" style="padding:4px 8px;font-size:11px" onclick="doUseSupportCard()">✨ 施放支援 (1AP)</button>`;
+    }
+    if (S.combos.L1 && def.cat === 'life') {
+      btns += `<button class="btn-amber" style="padding:4px 7px;font-size:10px" onclick="doL1ConvertLife('ap')">🌟 L1轉+1AP</button>`;
+      btns += `<button class="btn-amber" style="padding:4px 7px;font-size:10px" onclick="doL1ConvertLife('disarm')">🌟 L1免拆雷</button>`;
+    }
+    btns += `<button style="padding:4px 8px;font-size:11px" onclick="doSendToWormhole()">🌀 傳入蟲洞 (${getWormholeCost()}AP)</button>`;
+    document.getElementById('sel-card-btns').innerHTML = btns;
+  } else {
+    actBar.classList.add('hidden');
+  }
+
+  // 實體卡牌模式開關狀態同步
+  const physBtn = document.getElementById('btn-physical-mode');
+  if (physBtn) {
+    physBtn.textContent = physicalModeEnabled ? '🃏 實體卡牌模式: ON' : '🃏 實體卡牌模式: OFF';
+    physBtn.className = physicalModeEnabled ? 'btn-purple' : '';
+  }
+  const physBox = document.getElementById('physical-scan-box');
+  const handEl = document.getElementById('hand-grid');
+  if (physBox) physBox.classList.toggle('hidden', !physicalModeEnabled);
+  if (handEl) handEl.classList.toggle('hidden', physicalModeEnabled);
+  const camBtn = document.getElementById('btn-cam-facing');
+  if (camBtn) camBtn.textContent = cameraFacing === 'environment' ? '🔄 鏡頭：後鏡頭' : '🔄 鏡頭：前鏡頭';
+
+  // 手牌網格
+  handEl.innerHTML = ap.hand.length === 0
+    ? '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;font-size:11px;padding:12px">目前無手牌，可花 1 AP 抽牌或從蟲洞傳輸站接收隊友物資</div>'
+    : ap.hand.map(c => {
+      const def = getCardDef(c.id);
+      const isSel = c.uid === S.selCardUid;
+      return `<div class="hand-card ${isSel ? 'selected' : ''}" onclick="selectHandCard('${c.uid}')">
+        <div class="card-top-row">
+          <div>
+            <span class="card-cat" style="background:${def.color}28;color:${def.color};border:1px solid ${def.color}88">${def.label}</span>
+            <div style="font-size:11.5px;font-weight:800;margin-top:3px;color:#f8fafc">${def.name}</div>
+          </div>
+          ${renderMiniPoly(def.shape, def.color)}
+        </div>
+        <div style="font-size:9.5px;color:#94a3b8;margin-top:4px;line-height:1.3">${def.desc}</div>
+      </div>`;
+    }).join('');
+
+  // 渲染 5-4-3-2-1 磚牆金字塔
+  const builtCount = Object.keys(S.pyramid).length;
+  document.getElementById('pyr-prog').textContent = `${builtCount} / 16`;
+  document.getElementById('pyr-lock').classList.toggle('hidden', !isPyramidLocked());
+  document.getElementById('pyramid-box').innerHTML = PYRAMID_ROWS.map(row =>
+    `<div class="brick-row">${row.map(b => {
+      const done = S.pyramid[b.id];
+      const unlocked = isBrickUnlocked(b);
+      const cls = done ? 'built' : unlocked ? 'unlockable' : 'locked';
+      const byLbl = done ? (done.preset ? '★ 預設就位' : `✓ ${escapeHtml(S.players[done.by].name)}`) : (unlocked ? `🔓 ${b.sub}` : `🔒 ${b.sub}`);
+      return `<div class="brick ${b.layer==='apex'?'apex':''} ${cls}" onclick="clickBrick('${b.id}')">
+        <strong style="font-size:10px">${b.label}</strong>
+        <span class="brick-tag">${byLbl}</span>
+      </div>`;
+    }).join('')}</div>`
+  ).join('');
+
+  document.getElementById('combo-bar').innerHTML = [
+    { k:'L1', title:'L1 地基滿層', desc:'RASi增幅・生活卡轉+1AP/免拆雷' },
+    { k:'L2', title:'L2 一線滿層', desc:'G骰常駐-2・會診雷偏移1格' },
+    { k:'L3', title:'L3 進階滿層', desc:'A骰減半・蟲洞傳輸 0 AP' }
+  ].map(c => `<div class="combo-chip ${S.combos[c.k]?'active':''}"><strong>${S.combos[c.k]?'✅':'⬜'} ${c.title}</strong><div>${c.desc}</div></div>`).join('');
+
+  // 危機事件與雙骰面板
+  const ev = S.currentEvent;
+  document.getElementById('evt-neg-tag').textContent = S.eventNegated ? '🛡️ 已攔截' : '';
+  document.getElementById('evt-box').innerHTML = ev
+    ? `<strong style="color:#fda4af;font-size:12px">${ev.title}</strong><div style="margin-top:3px;color:#e2e8f0">${ev.desc}</div>`
+    : '等待翻開事件';
+  document.getElementById('phase-label').textContent = S.phase === 'action' ? '團隊行動中' : '雙骰結算完成';
+  document.getElementById('btn-grav').textContent = `🌀 黑洞區域引力加成（0/2/4/6）：${S.gravBonus ? '已開啟 ON' : '已關閉 OFF'}`;
+
+  document.getElementById('dice-cards').innerHTML = QUADS.map(q => {
+    const sh = S.ships[q.id], st = getStageInfo(sh), ld = S.lastDice[q.id];
+    const p = S.players[q.q];
+    return `<div class="dice-card" style="border-color:${q.color}66">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="color:${q.color}">${escapeHtml(p.name)}</strong>
+        <span class="mono" style="color:${st.risk.fg}">${st.text}</span>
+      </div>
+      <div class="mono" style="color:#cbd5e1;margin-top:2px">eGFR:${sh.egfr} | UACR:${sh.uacr} | 喝水:${p.hydroCount}張</div>
+      <div style="color:#94a3b8;font-size:9.5px;margin-top:2px">${ld ? `上回：G-${ld.gNet} / A${ld.aNet>=0?'+':''}${ld.aNet} (${ld.notes})` : '尚未結算雙骰'}</div>
+    </div>`;
+  }).join('');
+
+  // 蟲洞傳輸站
+  document.getElementById('pharm-cost-lbl').textContent = `傳輸 ${getWormholeCost()} AP`;
+  let phHtml = '';
+  for (let i = 0; i < 3; i++) {
+    const it = S.wormhole[i];
+    if (it) {
+      const def = getCardDef(it.card.id);
+      phHtml += `<div class="pharm-slot" style="border-style:solid;border-color:${def.color}">
+        <div><strong style="color:${def.color}">${def.name}</strong><div style="color:#94a3b8;font-size:9px">來自 ${escapeHtml(it.from)}</div></div>
+        <button class="btn-purple" style="padding:2px 5px;font-size:10px;margin-top:4px" onclick="doTakeFromWormhole(${i})">領取 (${getWormholeCost()}AP)</button>
+      </div>`;
+    } else {
+      phHtml += `<div class="pharm-slot" style="align-items:center;justify-content:center;color:#64748b">空傳輸槽 ${i + 1}</div>`;
+    }
+  }
+  document.getElementById('pharmacy-box').innerHTML = phHtml;
+
+  // 戰報日誌
+  document.getElementById('log-box').innerHTML = S.logs.slice(0, 50).map(l =>
+    `<div class="log-item ${l.cls ? 'log-' + l.cls : ''}">${l.msg}</div>`
+  ).join('');
+
+  drawBoard();
+}
+
+// ============================================================================
+// 11. 輔助工具、名稱編輯、範例展示與彈窗
+// ============================================================================
+function addLog(msg, cls = '') { S.logs.unshift({ msg, cls }); }
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+}
+function openModal(title, bodyHtml, footHtml) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  document.getElementById('modal-footer').innerHTML = footHtml || '<button class="btn-primary" onclick="closeModal()">了解</button>';
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+function stopScannerOnly() {
+  if (qrScanner) {
+    const inst = qrScanner;
+    qrScanner = null;
+    inst.stop().then(() => inst.clear()).catch(() => {});
+  }
+}
+function closeModal() {
+  stopScannerOnly();
+  document.getElementById('modal-overlay').classList.add('hidden');
+}
+
+function startInlineName(idx) { editingNameIdx = idx; renderAll(); }
+function saveInlineName() {
+  const inp = document.getElementById('inline-name-input');
+  if (inp && editingNameIdx !== null) {
+    const v = inp.value.trim();
+    if (v) S.players[editingNameIdx].name = v;
+  }
+  editingNameIdx = null;
+  renderAll();
+}
+
+function openNameModal() {
+  let html = '<div style="display:grid;gap:8px">';
+  S.players.forEach((p, i) => {
+    html += `<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px">
+      <span style="color:${QUADS[i].color};font-weight:800">${QUADS[i].dir}・${QUADS[i].role}</span>
+      <input id="mname-${i}" class="inline-input" style="width:190px" value="${escapeHtml(p.name)}" maxlength="12" />
+    </label>`;
+  });
+  html += '</div>';
+  openModal('✏️ 編輯四位玩家名稱', html,
+    `<button onclick="resetDefaultNames()">重設預設</button><button class="btn-primary" onclick="saveModalNames()">儲存名稱</button>`);
+}
+function saveModalNames() {
+  S.players.forEach((p, i) => {
+    const el = document.getElementById('mname-' + i);
+    if (el && el.value.trim()) p.name = el.value.trim();
+  });
+  closeModal();
+  renderAll();
+}
+function resetDefaultNames() {
+  S.players.forEach((p, i) => { p.name = QUADS[i].defaultName; });
+  closeModal();
+  renderAll();
+}
+
+function cycleStartEgfr() {
+  startEgfrOptIdx = (startEgfrOptIdx + 1) % startEgfrOptions.length;
+  initGame(true);
+  showToast(`已切換開局預設 eGFR 為 ${startEgfrOptions[startEgfrOptIdx]}`);
+}
+function confirmReset() {
+  openModal('🔄 重新開始遊戲', '<p style="font-size:13px;color:#cbd5e1">確定要重置目前進度並重新發牌嗎？（會保留四位玩家自訂名稱）</p>',
+    `<button onclick="closeModal()">取消</button><button class="btn-rose" onclick="closeModal(); initGame(true)">確定重開</button>`);
+}
+
+function showGameOverModal() {
+  const g = S.gameOver;
+  openModal(g.win ? '🏆 護腎任務大勝利！' : '💀 黑洞吞噬・任務失敗',
+    `<p style="font-size:14px;color:${g.win ? '#86efac' : '#fecaca'};line-height:1.6">${g.reason}</p>
+     <p style="font-size:12px;color:#94a3b8">最終回合：第 ${S.round} 回合｜金字塔進度：${Object.keys(S.pyramid).length} / 16 格</p>`,
+    `<button class="btn-primary" onclick="closeModal(); initGame(true)">🔄 再來一局</button>`);
+}
+
+function openRulesModal() {
+  openModal('📖 腎域黑洞：完整定案規則速查', `
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:#cbd5e1;line-height:1.55">
+      <p><strong>1. 水平翻轉 45×45 版圖與延伸黑洞視界：</strong>每塊 21×9（每格 5 eGFR）KDIGO 板塊皆水平翻轉，使 <strong>G5·A3 紅區緊貼中央 3×3 黑洞</strong>，黑洞事件視界沿四塊板塊完整尾端底線延伸，任一艦 eGFR ≤ 0 即失敗。</p>
+      <p><strong>2. 多格旋轉向量與單格炸毀重啟：</strong>向量卡採俄羅斯方塊造型（DHP-CCB 為 2 格），可按 <code>R</code> 或右鍵 90° 旋轉，箭頭恆指各象限 <strong>G1·A1 綠區</strong>。飛船移動路徑碰觸啟用向量時減傷回彈，<strong>碰觸的那一格立即炸毀清空</strong>，剩餘格位進入冷卻並可花 1 AP 重啟。</p>
+      <p><strong>3. 跨區會診「離黑洞最近格」地雷反噬：</strong>跨區幫隊友擺放向量（2 AP）時，鎖定方塊中 <strong>d 最大且 a 最大</strong>（最靠黑洞中央）的格子，在自己象限同座標生成副作用地雷（若在船尾後方則投射至船頭前方）。</p>
+      <p><strong>4. 喝水推進縮圈與 G4–G5 限水：</strong>0 AP 棄 1–4 張手牌可將 G 骰縮圈為 <code>1-12 / 1-9 / 1-6 / 1-3</code>（0 張觸發脫水強制 -12）；船頭進入 G4–G5（eGFR &lt; 30）觸發限水，最多僅能棄 2 張。A 骰在 A1 區擲 <code>d12</code>，UACR ≥ 30 升級為 <code>d20×10</code>。</p>
+      <p><strong>5. 5-4-3-2-1 嚴格磚牆金字塔與四人接力勝利：</strong>必須蓋好下方兩塊磚才能往上疊砌；L1 四人各放 1 格（中央預設基石）、L2 兩糖兩壓陣營對稱、L3 不限陣營、L4–L5 由前 3 位不同玩家投入對應藥物卡點亮徽章（1 AP），最後由第 4 位壓軸玩家花 1 AP 點亮塔尖宣告勝利！</p>
+    </div>`);
+}
+
+// 一鍵範例展示：四象限鋪設不同旋轉方向的多格向量、最深格地雷與船體雙光盾
+function spawnDemoSetup() {
+  initGame(true);
+  const demos = [
+    { q: 0, cardId: 'rasi',   d: 7, a: 2, rot: 0 },
+    { q: 1, cardId: 'sglt2i', d: 8, a: 3, rot: 1 },
+    { q: 2, cardId: 'nsmra',  d: 9, a: 4, rot: 2 },
+    { q: 3, cardId: 'ccb',    d: 7, a: 1, rot: 0 }
+  ];
+  demos.forEach(dm => {
+    const def = getCardDef(dm.cardId);
+    const cells = getPlacedCells(def, dm.d, dm.a, dm.rot);
+    S.vectors.push({ uid: nextUid(), q: dm.q, cardId: dm.cardId, cells, origCount: cells.length, active: true, ownerIdx: dm.q });
+  });
+  S.mines.push({ uid: nextUid(), q: 0, d: 11, a: 4, type: 'hyperK', name: '高血鉀地雷' });
+  S.mines.push({ uid: nextUid(), q: 1, d: 12, a: 5, type: 'dehyd',  name: '滲透脫水地雷' });
+  S.ships['N'].statin = true;
+  S.ships['E'].antiplt = true;
+  S.ships['S'].statin = true; S.ships['S'].antiplt = true;
+  S.ships['W'].uacr = 65; S.ships['W'].a = uacrToA(65);
+  S.players[0].hydroCount = 2;
+  addLog('⚡ 已載入範例展示：四象限多格旋轉向量（皆指綠區）、北/東/南船體實體光盾與西艦 A2 升級示範！', 'good');
+  renderAll();
+  showToast('⚡ 已載入範例展示：可點擊各飛船或按「結算雙骰」測試單格炸毀！');
+}
+
+// ============================================================================
+// 11.5 實體卡牌混合模式與 QR Code 鏡頭掃描器
+// ============================================================================
+function togglePhysicalMode() {
+  physicalModeEnabled = !physicalModeEnabled;
+  S.selCardUid = null;
+  S.mode = null;
+  showToast(physicalModeEnabled ? '🃏 已開啟「實體卡牌模式」：虛擬手牌已隱藏，請使用鏡頭掃描出牌' : '💻 已切回「全數位模式」：顯示虛擬手牌');
+  addLog(physicalModeEnabled ? '🃏 切換為【實體卡牌混合模式】（掃描正面執行功能、背面補水）。' : '💻 切換為【全數位模式】。');
+  renderAll();
+}
+
+function toggleCameraFacing() {
+  cameraFacing = (cameraFacing === 'environment') ? 'user' : 'environment';
+  showToast(cameraFacing === 'environment' ? '📷 已切換為後鏡頭（適合平板立於支架）' : '📷 已切換為前鏡頭（適合平板平放桌面）');
+  renderAll();
+}
+
+function playScanBeep(isHydrate) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ac = new AudioCtx();
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = isHydrate ? 660 : 880;
+    gain.gain.value = 0.12;
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start();
+    osc.stop(ac.currentTime + 0.12);
+  } catch (e) {}
+}
+
+function openScannerModal() {
+  if (S.gameOver) return;
+  if (typeof Html5Qrcode === 'undefined') {
+    return showToast('掃描函式庫尚未載入，請確認網路連線');
+  }
+  const p = getActivePlayer();
+  const bodyHtml = `
+    <div style="text-align:center">
+      <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;line-height:1.5">
+        目前行動醫師：<strong style="color:${QUADS[p.q].color}">${escapeHtml(p.name)}</strong>（剩餘 <strong style="color:#fde047">${p.ap} AP</strong>）<br>
+        掃描<strong>正面</strong>跳出功能選單｜掃描<strong>背面</strong>直接補水推進
+      </div>
+      <div id="qr-reader" style="width:100%;max-width:360px;margin:0 auto;border-radius:10px;overflow:hidden;border:1px solid #38bdf8;background:#020617"></div>
+      <div style="margin-top:8px;font-size:11px;color:#94a3b8">
+        目前使用：<strong>${cameraFacing === 'environment' ? '後鏡頭' : '前鏡頭'}</strong>（須於 HTTPS 網址開啟才可存取相機）
+      </div>
+    </div>`;
+  const footHtml = `
+    <button onclick="cameraFacing = (cameraFacing==='environment'?'user':'environment'); stopScannerOnly(); openScannerModal();">🔄 切換前後鏡頭</button>
+    <button class="btn-rose" onclick="closeModal()">關閉鏡頭</button>`;
+  openModal('📷 實體卡牌掃描器', bodyHtml, footHtml);
+
+  setTimeout(() => {
+    const readerEl = document.getElementById('qr-reader');
+    if (!readerEl) return;
+    qrScanner = new Html5Qrcode('qr-reader');
+    qrScanner.start(
+      { facingMode: cameraFacing },
+      { fps: 10, qrbox: { width: 220, height: 220 } },
+      onCardScanned
+    ).catch(err => {
+      console.error('Camera start failed:', err);
+      readerEl.innerHTML = '<div style="padding:20px;color:#fda4af;font-size:12px;line-height:1.6">❌ 無法啟動鏡頭<br>請確認已允許瀏覽器相機權限，並透過 <strong>HTTPS</strong>（如 GitHub Pages）開啟本頁面。</div>';
+    });
+  }, 80);
+}
+
+function onCardScanned(decodedText) {
+  if (scanCooldown) return;
+  const text = String(decodedText || '').trim();
+  if (!text) return;
+
+  if (text === 'ACTION:HYDRATE') {
+    scanCooldown = true;
+    setTimeout(() => { scanCooldown = false; }, 1500);
+    playScanBeep(true);
+    closeModal();
+    handlePhysicalHydrate();
+    return;
+  }
+
+  if (text.startsWith('CARD:')) {
+    const cardId = text.slice(5).trim();
+    if (!CARD_DEFS[cardId]) {
+      showToast(`未知卡牌代碼：${cardId}`);
+      return;
+    }
+    scanCooldown = true;
+    setTimeout(() => { scanCooldown = false; }, 1500);
+    playScanBeep(false);
+    closeModal();
+    openScannedCardActionMenu(cardId);
+  }
+}
+
+function handlePhysicalHydrate() {
+  const p = getActivePlayer();
+  const maxH = getHydroMax(p.qid);
+  if (p.hydroCount >= maxH) {
+    return showToast(maxH === 2 ? '🚫 船頭已進入 G4–G5 限水區，最多只能補水 2 張！' : '本回合已達喝水最大縮圈上限 (4張)');
+  }
+  p.hydroCount++;
+  const rangeMax = getGMaxRange(p.hydroCount);
+  addLog(`💧 【${p.name}】掃描實體卡背進行補水推進（累計 ${p.hydroCount} 張 → G骰縮圈 1–${rangeMax}）`, 'good');
+  spawnDelta(p.q, S.ships[p.qid].d, S.ships[p.qid].a, `💧G骰1-${rangeMax}`, '#22d3ee');
+  showToast(`💧 補水成功！請將實體卡放入棄牌堆（G骰縮圈至 1–${rangeMax}）`);
+  renderAll();
+}
+
+function openScannedCardActionMenu(cardId) {
+  const p = getActivePlayer();
+  const def = getCardDef(cardId);
+
+  // 暫時注入一張實體卡至目前醫師手牌並設為選取，以完整相容所有佈署/會診/蟲洞/金字塔函式
+  const tempCard = { uid: nextUid(), id: cardId, isPhysical: true };
+  p.hand.push(tempCard);
+  S.selCardUid = tempCard.uid;
+
+  const buildableBricks = PYRAMID_ROWS.flat().filter(b =>
+    !S.pyramid[b.id] && isBrickUnlocked(b) && b.cards && b.cards.includes(cardId)
+  );
+
+  let btnsHtml = `<div style="display:grid;gap:8px;margin-top:10px">`;
+
+  if (def.shape) {
+    btnsHtml += `<button class="btn-emerald" style="padding:10px;font-size:13px" onclick="closeModal(); setMode('self'); renderAll();">📍 自區部署 (1 AP)</button>`;
+    btnsHtml += `<button class="btn-purple" style="padding:10px;font-size:13px" onclick="closeModal(); setMode('consult'); renderAll();">🤝 跨區會診 (2 AP · 最深格埋雷)</button>`;
+  } else if (def.cat === 'shield') {
+    btnsHtml += `<button class="btn-emerald" style="padding:10px;font-size:13px" onclick="closeModal(); doEquipShield('${p.qid}');">🛡️ 裝備本艦光盾 (1 AP)</button>`;
+    const mates = S.players.filter(x => x.idx !== p.idx);
+    btnsHtml += `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">` +
+      mates.map(m => `<button style="padding:7px;font-size:11px" onclick="closeModal(); doEquipShield('${m.qid}');">🛡️ 給${QUADS[m.q].dir}艦 (2AP)</button>`).join('') +
+      `</div>`;
+  } else if (def.cat === 'support') {
+    btnsHtml += `<button class="btn-emerald" style="padding:10px;font-size:13px" onclick="closeModal(); doUseSupportCard();">✨ 施放臨床支援 (1 AP)</button>`;
+  }
+
+  btnsHtml += `<button class="btn-primary" style="padding:10px;font-size:13px" onclick="closeModal(); doSendToWormhole();">🌀 傳入蟲洞傳輸站 (${getWormholeCost()} AP)</button>`;
+
+  if (buildableBricks.length > 0 && !isPyramidLocked()) {
+    buildableBricks.forEach(b => {
+      btnsHtml += `<button class="btn-amber" style="padding:10px;font-size:13px" onclick="closeModal(); clickBrick('${b.id}');">🏛️ 堆砌金字塔：${b.label} (${b.cost} AP)</button>`;
+    });
+  } else {
+    btnsHtml += `<button disabled style="padding:10px;font-size:12px">🏛️ 堆砌金字塔（目前無解鎖且符合此卡的格位）</button>`;
+  }
+
+  if (S.combos.L1 && def.cat === 'life') {
+    btnsHtml += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <button class="btn-amber" style="padding:8px;font-size:11px" onclick="closeModal(); doL1ConvertLife('ap');">🌟 L1 轉化 +1 AP</button>
+      <button class="btn-amber" style="padding:8px;font-size:11px" onclick="closeModal(); doL1ConvertLife('disarm');">🌟 L1 免費拆雷</button>
+    </div>`;
+  }
+
+  btnsHtml += `</div>`;
+
+  const bodyHtml = `
+    <div style="background:rgba(15,23,42,0.85);border:1.5px solid ${def.color};border-radius:10px;padding:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="color:${def.color};font-size:15px">${def.name}</strong>
+        <span class="card-cat" style="background:${def.color}28;color:${def.color};border:1px solid ${def.color}88">${def.label}</span>
+      </div>
+      <div style="font-size:12px;color:#cbd5e1;margin-top:5px;line-height:1.45">${def.desc}</div>
+    </div>
+    ${btnsHtml}`;
+
+  const cancelBtn = `<button class="btn-rose" onclick="removeCardFromHand(getActivePlayer(), '${tempCard.uid}', false); closeModal(); renderAll();">取消（收回實體卡）</button>`;
+  openModal('🃏 辨識成功：請選擇行動', bodyHtml, cancelBtn);
+}
+
+// ============================================================================
+// 12. 啟動動畫迴圈與 RWD 監聽
+// ============================================================================
+function animLoop() {
+  animAngle += 0.022;
+  drawBoard();
+  requestAnimationFrame(animLoop);
+}
+
+window.addEventListener('resize', () => { resizeCanvas(); drawBoard(); });
+window.onload = function () {
+  try {
+    initGame(false);
+    requestAnimationFrame(animLoop);
+  } catch (err) {
+    console.error('初始化失敗:', err);
+    showToast('初始化發生異常，請重新整理頁面');
+  }
+};
+</script>
+</body>
+</html>
